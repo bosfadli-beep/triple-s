@@ -4,15 +4,17 @@ import { useState } from "react";
 import * as XLSX from "xlsx";
 import AppLayout from "@/components/layout/app-layout";
 
+type ValidationResult = {
+  valid: number;
+  invalid: number;
+  errors: string[];
+};
+
 export default function StudentImportPage() {
   const [rows, setRows] = useState<any[]>([]);
-
+  const [fileName, setFileName] = useState("");
   const [validationResult, setValidationResult] =
-    useState<{
-      valid: number;
-      invalid: number;
-      errors: string[];
-    } | null>(null);
+    useState<ValidationResult | null>(null);
 
   const handleFile = async (
     e: React.ChangeEvent<HTMLInputElement>
@@ -20,6 +22,8 @@ export default function StudentImportPage() {
     const file = e.target.files?.[0];
 
     if (!file) return;
+
+    setFileName(file.name);
 
     const data = await file.arrayBuffer();
 
@@ -60,6 +64,12 @@ export default function StudentImportPage() {
         );
       }
 
+      if (!row["Classroom"]) {
+        errors.push(
+          `Row ${index + 2}: Classroom is required`
+        );
+      }
+
       const allowedStatus = [
         "Active",
         "Inactive",
@@ -86,103 +96,167 @@ export default function StudentImportPage() {
 
   return (
     <AppLayout>
-      <h1 className="text-3xl font-bold mb-6">
-        Import Students
-      </h1>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-3xl font-bold">
+          Import Students
+        </h1>
+      </div>
 
       <div className="bg-white rounded-xl shadow p-6">
+        <h2 className="font-semibold mb-4">
+          Upload Excel File
+        </h2>
+
         <input
           type="file"
           accept=".xlsx,.xls"
           onChange={handleFile}
         />
+
+        {fileName && (
+          <p className="mt-3 text-sm text-slate-500">
+            Selected file: {fileName}
+          </p>
+        )}
       </div>
 
       {rows.length > 0 && (
-        <div className="bg-white rounded-xl shadow p-6 mt-4">
-          <h2 className="font-bold mb-4">
-            Preview ({rows.length} rows)
-          </h2>
+        <div className="bg-white rounded-xl shadow p-6 mt-6">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="font-bold">
+              Preview ({rows.length} rows)
+            </h2>
 
-          <table className="w-full border">
-            <thead>
-              <tr className="border-b">
-                <th className="p-2 text-left">NIS</th>
-                <th className="p-2 text-left">Full Name</th>
-                <th className="p-2 text-left">Gender</th>
-                <th className="p-2 text-left">Classroom</th>
-                <th className="p-2 text-left">Status</th>
-              </tr>
-            </thead>
+            <div className="flex gap-2">
+              <button
+                onClick={validateData}
+                className="bg-yellow-600 text-white px-4 py-2 rounded-lg"
+              >
+                Validate
+              </button>
 
-            <tbody>
-              {rows.map((row, index) => (
-                <tr
-                  key={index}
-                  className="border-b"
-                >
-                  <td className="p-2">
-                    {row["NIS"]}
-                  </td>
+              <button
+                disabled={
+                  !validationResult ||
+                  validationResult.invalid > 0
+                }
+                className={`px-4 py-2 rounded-lg text-white ${
+                  validationResult &&
+                  validationResult.invalid === 0
+                    ? "bg-green-600"
+                    : "bg-slate-400"
+                }`}
+              >
+                Import Students
+              </button>
+            </div>
+          </div>
 
-                  <td className="p-2">
-                    {row["Full Name"]}
-                  </td>
+          <div className="overflow-auto">
+            <table className="w-full border">
+              <thead>
+                <tr className="border-b bg-slate-50">
+                  <th className="p-3 text-left">
+                    NIS
+                  </th>
 
-                  <td className="p-2">
-                    {row["Gender"]}
-                  </td>
+                  <th className="p-3 text-left">
+                    Full Name
+                  </th>
 
-                  <td className="p-2">
-                    {row["Classroom"]}
-                  </td>
+                  <th className="p-3 text-left">
+                    Gender
+                  </th>
 
-                  <td className="p-2">
-                    {row["Status"]}
-                  </td>
+                  <th className="p-3 text-left">
+                    Classroom
+                  </th>
+
+                  <th className="p-3 text-left">
+                    Status
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
 
-          <button
-            onClick={validateData}
-            className="mt-4 bg-yellow-600 text-white px-4 py-2 rounded-lg"
-          >
-            Validate
-          </button>
+              <tbody>
+                {rows.map((row, index) => (
+                  <tr
+                    key={index}
+                    className="border-b"
+                  >
+                    <td className="p-3">
+                      {row["NIS"]}
+                    </td>
+
+                    <td className="p-3">
+                      {row["Full Name"]}
+                    </td>
+
+                    <td className="p-3">
+                      {row["Gender"]}
+                    </td>
+
+                    <td className="p-3">
+                      {row["Classroom"]}
+                    </td>
+
+                    <td className="p-3">
+                      {row["Status"]}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           {validationResult && (
-            <div className="mt-4 border rounded-lg p-4">
-              <p>
-                Valid Rows: {validationResult.valid}
-              </p>
+            <div className="mt-6 border rounded-xl p-4">
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                  <p className="text-slate-500 text-sm">
+                    Valid Rows
+                  </p>
 
-              <p>
-                Invalid Rows:{" "}
-                {validationResult.invalid}
-              </p>
+                  <p className="text-3xl font-bold text-green-600">
+                    {validationResult.valid}
+                  </p>
+                </div>
 
-              {validationResult.errors.length >
-                0 && (
-                <ul className="mt-2 text-red-600">
-                  {validationResult.errors.map(
-                    (error, index) => (
-                      <li key={index}>
-                        {error}
-                      </li>
-                    )
-                  )}
-                </ul>
+                <div>
+                  <p className="text-slate-500 text-sm">
+                    Invalid Rows
+                  </p>
+
+                  <p className="text-3xl font-bold text-red-600">
+                    {validationResult.invalid}
+                  </p>
+                </div>
+              </div>
+
+              {validationResult.invalid === 0 ? (
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                  ✅ All rows passed validation.
+                  Ready for import.
+                </div>
+              ) : (
+                <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                  <h3 className="font-semibold mb-2">
+                    Validation Errors
+                  </h3>
+
+                  <ul className="text-red-600">
+                    {validationResult.errors.map(
+                      (error, index) => (
+                        <li key={index}>
+                          • {error}
+                        </li>
+                      )
+                    )}
+                  </ul>
+                </div>
               )}
             </div>
           )}
-
-          <button
-            className="mt-4 ml-2 bg-green-600 text-white px-4 py-2 rounded-lg"
-          >
-            Import Students
-          </button>
         </div>
       )}
     </AppLayout>
