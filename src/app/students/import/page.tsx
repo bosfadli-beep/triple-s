@@ -13,6 +13,7 @@ type ValidationResult = {
 export default function StudentImportPage() {
   const [rows, setRows] = useState<any[]>([]);
   const [fileName, setFileName] = useState("");
+
   const [validationResult, setValidationResult] =
     useState<ValidationResult | null>(null);
 
@@ -94,13 +95,23 @@ export default function StudentImportPage() {
     });
   };
 
+  const classroomCount = new Set(
+    rows.map((row) => row["Classroom"])
+  ).size;
+
+  const maleCount = rows.filter(
+    (row) => row["Gender"] === "L"
+  ).length;
+
+  const femaleCount = rows.filter(
+    (row) => row["Gender"] === "P"
+  ).length;
+
   return (
     <AppLayout>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">
-          Import Students
-        </h1>
-      </div>
+      <h1 className="text-3xl font-bold mb-6">
+        Import Students
+      </h1>
 
       <div className="bg-white rounded-xl shadow p-6">
         <h2 className="font-semibold mb-4">
@@ -121,143 +132,179 @@ export default function StudentImportPage() {
       </div>
 
       {rows.length > 0 && (
-        <div className="bg-white rounded-xl shadow p-6 mt-6">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="font-bold">
-              Preview ({rows.length} rows)
-            </h2>
+        <>
+          <div className="grid grid-cols-4 gap-4 mt-6">
+            <div className="bg-white rounded-xl shadow p-6">
+              <p className="text-slate-500 text-sm">
+                Students Found
+              </p>
 
-            <div className="flex gap-2">
-              <button
-                onClick={validateData}
-                className="bg-yellow-600 text-white px-4 py-2 rounded-lg"
-              >
-                Validate
-              </button>
+              <p className="text-3xl font-bold">
+                {rows.length}
+              </p>
+            </div>
 
-              <button
-                disabled={
-                  !validationResult ||
-                  validationResult.invalid > 0
-                }
-                className={`px-4 py-2 rounded-lg text-white ${
-                  validationResult &&
-                  validationResult.invalid === 0
-                    ? "bg-green-600"
-                    : "bg-slate-400"
-                }`}
-              >
-                Import Students
-              </button>
+            <div className="bg-white rounded-xl shadow p-6">
+              <p className="text-slate-500 text-sm">
+                Classrooms Found
+              </p>
+
+              <p className="text-3xl font-bold">
+                {classroomCount}
+              </p>
+            </div>
+
+            <div className="bg-white rounded-xl shadow p-6">
+              <p className="text-slate-500 text-sm">
+                Male Students
+              </p>
+
+              <p className="text-3xl font-bold">
+                {maleCount}
+              </p>
+            </div>
+
+            <div className="bg-white rounded-xl shadow p-6">
+              <p className="text-slate-500 text-sm">
+                Female Students
+              </p>
+
+              <p className="text-3xl font-bold">
+                {femaleCount}
+              </p>
             </div>
           </div>
 
-          <div className="overflow-auto">
-            <table className="w-full border">
-              <thead>
-                <tr className="border-b bg-slate-50">
-                  <th className="p-3 text-left">
-                    NIS
-                  </th>
+          <div className="bg-white rounded-xl shadow p-6 mt-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="font-bold">
+                Preview ({rows.length} rows)
+              </h2>
 
-                  <th className="p-3 text-left">
-                    Full Name
-                  </th>
+              <div className="flex gap-2">
+                <button
+                  onClick={validateData}
+                  className="bg-yellow-600 text-white px-4 py-2 rounded-lg"
+                >
+                  Validate
+                </button>
 
-                  <th className="p-3 text-left">
-                    Gender
-                  </th>
-
-                  <th className="p-3 text-left">
-                    Classroom
-                  </th>
-
-                  <th className="p-3 text-left">
-                    Status
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {rows.map((row, index) => (
-                  <tr
-                    key={index}
-                    className="border-b"
-                  >
-                    <td className="p-3">
-                      {row["NIS"]}
-                    </td>
-
-                    <td className="p-3">
-                      {row["Full Name"]}
-                    </td>
-
-                    <td className="p-3">
-                      {row["Gender"]}
-                    </td>
-
-                    <td className="p-3">
-                      {row["Classroom"]}
-                    </td>
-
-                    <td className="p-3">
-                      {row["Status"]}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {validationResult && (
-            <div className="mt-6 border rounded-xl p-4">
-              <div className="grid grid-cols-2 gap-4 mb-4">
-                <div>
-                  <p className="text-slate-500 text-sm">
-                    Valid Rows
-                  </p>
-
-                  <p className="text-3xl font-bold text-green-600">
-                    {validationResult.valid}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-slate-500 text-sm">
-                    Invalid Rows
-                  </p>
-
-                  <p className="text-3xl font-bold text-red-600">
-                    {validationResult.invalid}
-                  </p>
-                </div>
+                <button
+                  disabled={
+                    !validationResult ||
+                    validationResult.invalid > 0
+                  }
+                  className={`px-4 py-2 rounded-lg text-white ${
+                    validationResult &&
+                    validationResult.invalid === 0
+                      ? "bg-green-600"
+                      : "bg-slate-400"
+                  }`}
+                >
+                  Import Students
+                </button>
               </div>
-
-              {validationResult.invalid === 0 ? (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                  ✅ All rows passed validation.
-                  Ready for import.
-                </div>
-              ) : (
-                <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                  <h3 className="font-semibold mb-2">
-                    Validation Errors
-                  </h3>
-
-                  <ul className="text-red-600">
-                    {validationResult.errors.map(
-                      (error, index) => (
-                        <li key={index}>
-                          • {error}
-                        </li>
-                      )
-                    )}
-                  </ul>
-                </div>
-              )}
             </div>
-          )}
-        </div>
+
+            <div className="overflow-auto">
+              <table className="w-full border">
+                <thead>
+                  <tr className="border-b bg-slate-50">
+                    <th className="p-3 text-left">
+                      NIS
+                    </th>
+                    <th className="p-3 text-left">
+                      Full Name
+                    </th>
+                    <th className="p-3 text-left">
+                      Gender
+                    </th>
+                    <th className="p-3 text-left">
+                      Classroom
+                    </th>
+                    <th className="p-3 text-left">
+                      Status
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {rows.map((row, index) => (
+                    <tr
+                      key={index}
+                      className="border-b"
+                    >
+                      <td className="p-3">
+                        {row["NIS"]}
+                      </td>
+
+                      <td className="p-3">
+                        {row["Full Name"]}
+                      </td>
+
+                      <td className="p-3">
+                        {row["Gender"]}
+                      </td>
+
+                      <td className="p-3">
+                        {row["Classroom"]}
+                      </td>
+
+                      <td className="p-3">
+                        {row["Status"]}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {validationResult && (
+              <div className="mt-6 border rounded-xl p-4">
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <p className="text-slate-500 text-sm">
+                      Valid Rows
+                    </p>
+
+                    <p className="text-3xl font-bold text-green-600">
+                      {validationResult.valid}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-slate-500 text-sm">
+                      Invalid Rows
+                    </p>
+
+                    <p className="text-3xl font-bold text-red-600">
+                      {validationResult.invalid}
+                    </p>
+                  </div>
+                </div>
+
+                {validationResult.invalid === 0 ? (
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                    ✅ All rows passed validation.
+                    Ready for import.
+                  </div>
+                ) : (
+                  <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                    <ul className="text-red-600">
+                      {validationResult.errors.map(
+                        (error, index) => (
+                          <li key={index}>
+                            • {error}
+                          </li>
+                        )
+                      )}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </>
       )}
     </AppLayout>
   );
