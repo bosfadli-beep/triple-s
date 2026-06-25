@@ -33,24 +33,6 @@ export default function StudentsPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow p-4 mb-4">
-        <div className="grid grid-cols-3 gap-4">
-          <input
-            type="text"
-            placeholder="Search student..."
-            className="border rounded-lg px-3 py-2"
-          />
-
-          <select className="border rounded-lg px-3 py-2">
-            <option>All Classrooms</option>
-          </select>
-
-          <select className="border rounded-lg px-3 py-2">
-            <option>All Status</option>
-          </select>
-        </div>
-      </div>
-
       <StudentsTable />
     </AppLayout>
   );
