@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import AppLayout from "@/components/layout/app-layout";
 import { supabase } from "@/lib/supabase-client";
+import { ChevronLeft, Edit, MapPin, GraduationCap, ShieldAlert, Clock, User as UserIcon, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 type StudentDetail = {
   id: string;
@@ -13,6 +16,10 @@ type StudentDetail = {
   gender: string;
   status: string;
   entry_date: string;
+  birth_place?: string;
+  birth_date?: string;
+  religion?: string;
+  address?: string;
   classrooms?: {
     name: string;
   } | null;
@@ -38,6 +45,10 @@ export default function StudentDetailPage() {
             gender,
             status,
             entry_date,
+            birth_place,
+            birth_date,
+            religion,
+            address,
             classrooms:current_classroom_id (
               name
             )
@@ -56,76 +67,223 @@ export default function StudentDetailPage() {
     loadStudent();
   }, [id]);
 
+  const getStatusColor = (status: string) => {
+    switch(status) {
+      case 'Active': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
+      case 'Inactive': return 'bg-slate-100 text-slate-700 border-slate-200';
+      case 'Graduated': return 'bg-blue-100 text-blue-700 border-blue-200';
+      case 'Transferred': return 'bg-amber-100 text-amber-700 border-amber-200';
+      default: return 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+  };
+
+  const formatDate = (dateString?: string) => {
+    if (!dateString) return "-";
+    return new Date(dateString).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+  };
+
   if (loading) {
-    return <AppLayout><div className="p-6">Loading student data...</div></AppLayout>;
+    return (
+      <AppLayout>
+        <div className="flex items-center justify-center h-[60vh]">
+          <Loader2 className="w-8 h-8 animate-spin text-sd-primary" />
+        </div>
+      </AppLayout>
+    );
   }
 
   if (errorMsg || !student) {
     return (
       <AppLayout>
-        <div className="bg-red-50 text-red-600 p-6 rounded-xl shadow">
-          {errorMsg || "Student not found."}
+        <div className="max-w-md mx-auto mt-12 text-center">
+          <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+            <ShieldAlert className="w-8 h-8" />
+          </div>
+          <h2 className="text-xl font-bold text-slate-900 mb-2">Student Not Found</h2>
+          <p className="text-slate-500 mb-6">{errorMsg || "The student record you are looking for does not exist or has been removed."}</p>
+          <Button onClick={() => router.push('/students')} className="bg-sd-primary text-white">
+            <ChevronLeft className="w-4 h-4 mr-2" /> Back to Directory
+          </Button>
         </div>
-        <button onClick={() => router.push('/students')} className="mt-4 text-blue-600 hover:underline">
-          &larr; Back to Students
-        </button>
       </AppLayout>
     );
   }
 
   return (
     <AppLayout>
-      <div className="mb-6 flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Student Detail</h1>
-        <div className="flex gap-2">
-          <button onClick={() => router.push('/students')} className="px-4 py-2 border rounded-lg bg-white">
-            Back
-          </button>
-          <button onClick={() => router.push(`/students/${id}/edit`)} className="px-4 py-2 bg-yellow-600 text-white rounded-lg">
-            Edit
-          </button>
+      <div className="max-w-5xl mx-auto space-y-6">
+
+        {/* Top Actions */}
+        <div className="flex items-center justify-between">
+          <Button variant="ghost" onClick={() => router.push('/students')} className="text-slate-500 hover:text-slate-900 px-0 hover:bg-transparent">
+            <ChevronLeft className="w-4 h-4 mr-1" /> Back to Students
+          </Button>
+          <Button onClick={() => router.push(`/students/${id}/edit`)} className="bg-sd-primary hover:bg-sd-primary/90 text-white shadow-sm">
+            <Edit className="w-4 h-4 mr-2" /> Edit Student
+          </Button>
         </div>
-      </div>
 
-      <div className="bg-white rounded-xl shadow p-6 max-w-2xl">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">
-          <div>
-            <p className="text-sm text-slate-500 mb-1">NIS</p>
-            <p className="font-semibold">{student.nis || "-"}</p>
-          </div>
-          <div>
-            <p className="text-sm text-slate-500 mb-1">NISN</p>
-            <p className="font-semibold">{student.nisn || "-"}</p>
+        {/* Hero Profile Card */}
+        <Card className="border-0 shadow-sm overflow-hidden bg-white">
+          <div className="h-32 bg-gradient-to-r from-sd-primary to-[#1a4b9c]"></div>
+          <CardContent className="px-8 pb-8 pt-0 relative">
+            <div className="flex flex-col md:flex-row gap-6 items-start md:items-end -mt-12 mb-6">
+              <div className="w-24 h-24 rounded-2xl bg-white p-1 shadow-sm shrink-0">
+                <div className="w-full h-full rounded-xl bg-sd-primary/10 flex items-center justify-center text-3xl font-bold text-sd-primary">
+                  {student.full_name.charAt(0)}
+                </div>
+              </div>
+              <div className="flex-1 pb-1">
+                <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 mb-1">
+                  <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{student.full_name}</h1>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getStatusColor(student.status)}`}>
+                    {student.status}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-4 text-sm text-slate-500 font-medium">
+                  <span className="flex items-center gap-1.5"><UserIcon className="w-4 h-4" /> NIS: {student.nis}</span>
+                  <span className="hidden md:block w-1 h-1 rounded-full bg-slate-300"></span>
+                  <span className="flex items-center gap-1.5"><GraduationCap className="w-4 h-4" /> {student.classrooms?.name || "Unassigned"}</span>
+                  <span className="hidden md:block w-1 h-1 rounded-full bg-slate-300"></span>
+                  <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4" /> {student.birth_place || "Unknown Location"}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6 border-t border-slate-100">
+              <div>
+                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Gender</p>
+                <p className="font-medium text-slate-900">{student.gender === "L" ? "Male (L)" : student.gender === "P" ? "Female (P)" : "-"}</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Religion</p>
+                <p className="font-medium text-slate-900">{student.religion || "-"}</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Date of Birth</p>
+                <p className="font-medium text-slate-900">{formatDate(student.birth_date)}</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Entry Date</p>
+                <p className="font-medium text-slate-900">{formatDate(student.entry_date)}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Detail Tabs / Sections Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          {/* Main Content Area */}
+          <div className="lg:col-span-2 space-y-6">
+            <Card className="border-0 shadow-sm">
+              <CardHeader className="border-b border-slate-100 pb-4">
+                <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                  <UserIcon className="w-5 h-5 text-sd-primary" />
+                  Personal Information
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="divide-y divide-slate-100">
+                  <div className="grid grid-cols-3 p-4 hover:bg-slate-50/50 transition-colors">
+                    <span className="text-sm font-medium text-slate-500">Full Name</span>
+                    <span className="col-span-2 text-sm font-medium text-slate-900">{student.full_name}</span>
+                  </div>
+                  <div className="grid grid-cols-3 p-4 hover:bg-slate-50/50 transition-colors">
+                    <span className="text-sm font-medium text-slate-500">Gender</span>
+                    <span className="col-span-2 text-sm font-medium text-slate-900">{student.gender === "L" ? "Laki-laki (L)" : student.gender === "P" ? "Perempuan (P)" : "-"}</span>
+                  </div>
+                  <div className="grid grid-cols-3 p-4 hover:bg-slate-50/50 transition-colors">
+                    <span className="text-sm font-medium text-slate-500">Birth Place & Date</span>
+                    <span className="col-span-2 text-sm font-medium text-slate-900">
+                      {student.birth_place ? `${student.birth_place}, ` : ""}{formatDate(student.birth_date)}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 p-4 hover:bg-slate-50/50 transition-colors">
+                    <span className="text-sm font-medium text-slate-500">Religion</span>
+                    <span className="col-span-2 text-sm font-medium text-slate-900">{student.religion || "-"}</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-0 shadow-sm">
+              <CardHeader className="border-b border-slate-100 pb-4">
+                <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                  <MapPin className="w-5 h-5 text-sd-primary" />
+                  Contact Details
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-6">
+                 <div className="flex gap-4">
+                   <div className="mt-1">
+                     <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                       <MapPin className="w-5 h-5" />
+                     </div>
+                   </div>
+                   <div>
+                     <h4 className="text-sm font-semibold text-slate-900 mb-1">Residential Address</h4>
+                     <p className="text-sm text-slate-600 leading-relaxed max-w-md">
+                       {student.address || "No address provided for this student."}
+                     </p>
+                   </div>
+                 </div>
+              </CardContent>
+            </Card>
           </div>
 
-          <div className="md:col-span-2 border-t pt-4">
-            <p className="text-sm text-slate-500 mb-1">Full Name</p>
-            <p className="font-semibold text-xl">{student.full_name || "-"}</p>
+          {/* Sidebar Area */}
+          <div className="space-y-6">
+            <Card className="border-0 shadow-sm">
+              <CardHeader className="border-b border-slate-100 pb-4">
+                <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                  <GraduationCap className="w-5 h-5 text-sd-primary" />
+                  Academic Profile
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="divide-y divide-slate-100">
+                  <div className="flex flex-col p-4 hover:bg-slate-50/50 transition-colors gap-1">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">NIS (Local ID)</span>
+                    <span className="text-base font-medium text-slate-900 font-mono">{student.nis || "-"}</span>
+                  </div>
+                  <div className="flex flex-col p-4 hover:bg-slate-50/50 transition-colors gap-1">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">NISN (National ID)</span>
+                    <span className="text-base font-medium text-slate-900 font-mono">{student.nisn || "-"}</span>
+                  </div>
+                  <div className="flex flex-col p-4 hover:bg-slate-50/50 transition-colors gap-1">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Current Classroom</span>
+                    <span className="text-base font-medium text-slate-900">{student.classrooms?.name || "Unassigned"}</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-0 shadow-sm bg-slate-50">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center">
+                    <Clock className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900">Enrollment Info</h3>
+                    <p className="text-xs text-slate-500">System records</p>
+                  </div>
+                </div>
+                <div className="space-y-3 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Entry Date</span>
+                    <span className="font-medium text-slate-900">{formatDate(student.entry_date)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Status</span>
+                    <span className="font-medium text-slate-900">{student.status}</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
-          <div>
-            <p className="text-sm text-slate-500 mb-1">Gender</p>
-            <p className="font-semibold">
-              {student.gender === "L" ? "Laki-laki (L)" : student.gender === "P" ? "Perempuan (P)" : student.gender || "-"}
-            </p>
-          </div>
-          <div>
-            <p className="text-sm text-slate-500 mb-1">Status</p>
-            <p className="font-semibold">
-              <span className={`px-2 py-1 rounded text-sm ${student.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-slate-100'}`}>
-                {student.status || "-"}
-              </span>
-            </p>
-          </div>
-
-          <div>
-            <p className="text-sm text-slate-500 mb-1">Current Classroom</p>
-            <p className="font-semibold">{student.classrooms?.name || "Not Assigned"}</p>
-          </div>
-          <div>
-            <p className="text-sm text-slate-500 mb-1">Entry Date</p>
-            <p className="font-semibold">{student.entry_date || "-"}</p>
-          </div>
         </div>
       </div>
     </AppLayout>

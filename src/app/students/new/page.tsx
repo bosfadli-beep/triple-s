@@ -4,6 +4,10 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AppLayout from "@/components/layout/app-layout";
 import { supabase } from "@/lib/supabase-client";
+import { ChevronLeft, Save, User, MapPin, GraduationCap, Calendar, Loader2 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 export default function NewStudentPage() {
   const router = useRouter();
@@ -68,7 +72,7 @@ export default function NewStudentPage() {
       const { data: studentData, error: studentError } = await supabase
         .from("students")
         .insert([{
-          ...formData,
+          ...formData, birth_date: formData.birth_date || null, current_classroom_id: formData.current_classroom_id || null,
           entry_academic_year_id: activeAy.id,
           student_status_date: formData.entry_date
         }])
@@ -102,96 +106,158 @@ export default function NewStudentPage() {
 
   return (
     <AppLayout>
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold">Add New Student</h1>
-      </div>
+      <div className="max-w-4xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button variant="outline" size="icon" onClick={() => router.back()} className="h-9 w-9 bg-white">
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Add New Student</h1>
+              <p className="text-sm text-slate-500 mt-1">Register a new student into the system.</p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => router.back()} className="bg-white">
+              Cancel
+            </Button>
+            <Button onClick={handleSubmit} disabled={loading} className="bg-sd-primary hover:bg-sd-primary/90 text-white shadow-sm min-w-[120px]">
+              {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+              {loading ? "Saving..." : "Save Student"}
+            </Button>
+          </div>
+        </div>
 
-      <div className="bg-white rounded-xl shadow p-6 max-w-2xl">
         {errorMsg && (
-          <div className="bg-red-50 text-red-600 p-4 rounded-lg mb-6">
+          <div className="bg-red-50 text-red-600 p-4 rounded-lg border border-red-100 text-sm font-medium">
             {errorMsg}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">NIS *</label>
-              <input required name="nis" value={formData.nis} onChange={handleChange} className="w-full border rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">NISN</label>
-              <input name="nisn" value={formData.nisn} onChange={handleChange} className="w-full border rounded-lg px-3 py-2" />
-            </div>
-          </div>
+        <form id="student-form" onSubmit={handleSubmit} className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-          <div>
-            <label className="block text-sm font-medium mb-1">Full Name *</label>
-            <input required name="full_name" value={formData.full_name} onChange={handleChange} className="w-full border rounded-lg px-3 py-2" />
-          </div>
+            {/* Left Column - Personal Info */}
+            <div className="md:col-span-2 space-y-6">
+              <Card className="border-0 shadow-sm">
+                <CardHeader className="border-b border-slate-100 pb-4">
+                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                    <User className="w-5 h-5 text-sd-primary" />
+                    Personal Information
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6 space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-slate-700">Full Name <span className="text-red-500">*</span></label>
+                    <Input required name="full_name" value={formData.full_name} onChange={handleChange} placeholder="Enter student's full name" className="bg-slate-50 focus-visible:ring-sd-primary" />
+                  </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">Gender *</label>
-              <select required name="gender" value={formData.gender} onChange={handleChange} className="w-full border rounded-lg px-3 py-2">
-                <option value="">Select Gender</option>
-                <option value="L">Laki-laki (L)</option>
-                <option value="P">Perempuan (P)</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Religion</label>
-              <input name="religion" value={formData.religion} onChange={handleChange} className="w-full border rounded-lg px-3 py-2" />
-            </div>
-          </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-slate-700">Gender <span className="text-red-500">*</span></label>
+                      <select required name="gender" value={formData.gender} onChange={handleChange} className="w-full h-10 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary focus:border-transparent text-slate-700">
+                        <option value="">Select Gender</option>
+                        <option value="L">Laki-laki (L)</option>
+                        <option value="P">Perempuan (P)</option>
+                      </select>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-slate-700">Religion</label>
+                      <Input name="religion" value={formData.religion} onChange={handleChange} placeholder="e.g. Islam, Kristen" className="bg-slate-50 focus-visible:ring-sd-primary" />
+                    </div>
+                  </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">Birth Place</label>
-              <input name="birth_place" value={formData.birth_place} onChange={handleChange} className="w-full border rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Birth Date</label>
-              <input type="date" name="birth_date" value={formData.birth_date} onChange={handleChange} className="w-full border rounded-lg px-3 py-2" />
-            </div>
-          </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-slate-700">Birth Place</label>
+                      <Input name="birth_place" value={formData.birth_place} onChange={handleChange} placeholder="City of birth" className="bg-slate-50 focus-visible:ring-sd-primary" />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-slate-700">Birth Date</label>
+                      <Input type="date" name="birth_date" value={formData.birth_date} onChange={handleChange} className="bg-slate-50 focus-visible:ring-sd-primary text-slate-700" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
 
-          <div>
-            <label className="block text-sm font-medium mb-1">Address</label>
-            <textarea name="address" value={formData.address} onChange={handleChange} className="w-full border rounded-lg px-3 py-2" rows={3} />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">Entry Date *</label>
-              <input required type="date" name="entry_date" value={formData.entry_date} onChange={handleChange} className="w-full border rounded-lg px-3 py-2" />
+              <Card className="border-0 shadow-sm">
+                <CardHeader className="border-b border-slate-100 pb-4">
+                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                    <MapPin className="w-5 h-5 text-sd-primary" />
+                    Contact Details
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-slate-700">Address</label>
+                    <textarea
+                      name="address"
+                      value={formData.address}
+                      onChange={handleChange}
+                      placeholder="Full residential address"
+                      className="w-full min-h-[100px] p-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary focus:border-transparent resize-y"
+                    />
+                  </div>
+                </CardContent>
+              </Card>
             </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Status *</label>
-              <select required name="status" value={formData.status} onChange={handleChange} className="w-full border rounded-lg px-3 py-2">
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-                <option value="Graduated">Graduated</option>
-                <option value="Transferred">Transferred</option>
-              </select>
+
+            {/* Right Column - Academic & Status */}
+            <div className="space-y-6">
+              <Card className="border-0 shadow-sm">
+                <CardHeader className="border-b border-slate-100 pb-4">
+                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                    <GraduationCap className="w-5 h-5 text-sd-primary" />
+                    Academic Identity
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6 space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-slate-700">NIS (Local ID) <span className="text-red-500">*</span></label>
+                    <Input required name="nis" value={formData.nis} onChange={handleChange} placeholder="Nomor Induk Siswa" className="bg-slate-50 focus-visible:ring-sd-primary font-mono text-sm" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-slate-700">NISN (National ID)</label>
+                    <Input name="nisn" value={formData.nisn} onChange={handleChange} placeholder="Nomor Induk Siswa Nasional" className="bg-slate-50 focus-visible:ring-sd-primary font-mono text-sm" />
+                  </div>
+                  <div className="space-y-2 pt-2 border-t border-slate-100 mt-4">
+                    <label className="text-sm font-medium text-slate-700">Assign Classroom</label>
+                    <select name="current_classroom_id" value={formData.current_classroom_id} onChange={handleChange} className="w-full h-10 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary focus:border-transparent text-slate-700">
+                      <option value="">Unassigned</option>
+                      {classrooms.map(c => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-sm">
+                <CardHeader className="border-b border-slate-100 pb-4">
+                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                    <Calendar className="w-5 h-5 text-sd-primary" />
+                    Enrollment Status
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6 space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-slate-700">Entry Date <span className="text-red-500">*</span></label>
+                    <Input required type="date" name="entry_date" value={formData.entry_date} onChange={handleChange} className="bg-slate-50 focus-visible:ring-sd-primary text-slate-700" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-slate-700">Current Status <span className="text-red-500">*</span></label>
+                    <select required name="status" value={formData.status} onChange={handleChange} className="w-full h-10 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary focus:border-transparent text-slate-700">
+                      <option value="Active">Active</option>
+                      <option value="Inactive">Inactive</option>
+                      <option value="Graduated">Graduated</option>
+                      <option value="Transferred">Transferred</option>
+                    </select>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium mb-1">Assign Classroom</label>
-            <select name="current_classroom_id" value={formData.current_classroom_id} onChange={handleChange} className="w-full border rounded-lg px-3 py-2">
-              <option value="">None</option>
-              {classrooms.map(c => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="pt-4 flex gap-2">
-            <button type="button" onClick={() => router.back()} className="px-4 py-2 border rounded-lg bg-white">Cancel</button>
-            <button type="submit" disabled={loading} className="px-4 py-2 bg-black text-white rounded-lg disabled:opacity-50">
-              {loading ? "Saving..." : "Save Student"}
-            </button>
           </div>
         </form>
       </div>
