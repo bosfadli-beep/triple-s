@@ -38,7 +38,7 @@ export default function UserCard() {
       setUserInfo({
         full_name: profile?.full_name || "",
         role_name:
-          (roleData as any)?.roles?.role_name || "",
+          (roleData as unknown as { roles: { role_name: string } })?.roles?.role_name || "",
       });
     };
 

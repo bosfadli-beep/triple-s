@@ -3,6 +3,7 @@
 import { useState } from "react";
 import * as XLSX from "xlsx";
 import AppLayout from "@/components/layout/app-layout";
+import { supabase } from "@/lib/supabase-client";
 
 type ValidationResult = {
   valid: number;
@@ -10,9 +11,18 @@ type ValidationResult = {
   errors: string[];
 };
 
+type ImportReport = {
+  imported: number;
+  skipped: number;
+  failed: number;
+  details: string[];
+};
+
 export default function StudentImportPage() {
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<Record<string, string | number | boolean | null>[]>([]);
   const [fileName, setFileName] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [importReport, setImportReport] = useState<ImportReport | null>(null);
 
   const [validationResult, setValidationResult] =
     useState<ValidationResult | null>(null);
@@ -25,6 +35,7 @@ export default function StudentImportPage() {
     if (!file) return;
 
     setFileName(file.name);
+    setImportReport(null);
 
     const data = await file.arrayBuffer();
 
@@ -36,7 +47,7 @@ export default function StudentImportPage() {
     const json =
       XLSX.utils.sheet_to_json(sheet);
 
-    setRows(json);
+    setRows(json as Record<string, string | number | boolean | null>[]);
     setValidationResult(null);
   };
 
@@ -80,7 +91,7 @@ export default function StudentImportPage() {
 
       if (
         row["Status"] &&
-        !allowedStatus.includes(row["Status"])
+        !allowedStatus.includes(String(row["Status"]))
       ) {
         errors.push(
           `Row ${index + 2}: Invalid status`
@@ -93,6 +104,118 @@ export default function StudentImportPage() {
       invalid: errors.length,
       errors,
     });
+  };
+
+  const handleImport = async () => {
+    if (!validationResult || validationResult.invalid > 0) return;
+
+    setLoading(true);
+    setImportReport(null);
+
+    let imported = 0;
+    let skipped = 0;
+    let failed = 0;
+    const details: string[] = [];
+
+    try {
+      // 1. Get active Academic Year
+      const { data: activeAy, error: ayError } = await supabase
+        .from("academic_years")
+        .select("id")
+        .eq("is_active", true)
+        .single();
+
+      if (ayError || !activeAy) throw new Error("No active Academic Year found.");
+
+      // 2. Get active Semester
+      const { data: activeSem, error: semError } = await supabase
+        .from("semesters")
+        .select("id")
+        .eq("is_active", true)
+        .single();
+
+      if (semError || !activeSem) throw new Error("No active Semester found.");
+
+      // 3. Pre-fetch classrooms to map names to IDs
+      const { data: classroomsData } = await supabase.from("classrooms").select("id, name");
+      const classroomMap = new Map((classroomsData || []).map(c => [c.name, c.id]));
+
+      const today = new Date().toISOString().split('T')[0];
+
+      // Process rows individually to handle duplicates and mappings
+      for (const row of rows) {
+        const nis = String(row["NIS"]);
+        const fullName = String(row["Full Name"]);
+        const gender = String(row["Gender"]);
+        const status = String(row["Status"] || "Active");
+        const classroomName = String(row["Classroom"]);
+        const classroomId = classroomMap.get(classroomName);
+
+        // Check for existing NIS
+        const { data: existing } = await supabase
+          .from("students")
+          .select("id")
+          .eq("nis", nis)
+          .single();
+
+        if (existing) {
+          skipped++;
+          details.push(`Skipped NIS ${nis} (${fullName}): Already exists.`);
+          continue;
+        }
+
+        // Insert student
+        const { data: studentData, error: studentError } = await supabase
+          .from("students")
+          .insert([{
+            nis,
+            full_name: fullName,
+            gender,
+            status,
+            entry_academic_year_id: activeAy.id,
+            student_status_date: today,
+            entry_date: today,
+            current_classroom_id: classroomId || null
+          }])
+          .select("id")
+          .single();
+
+        if (studentError) {
+          failed++;
+          details.push(`Failed to import NIS ${nis} (${fullName}): ${studentError.message}`);
+          continue;
+        }
+
+        // Insert student_classroom if classroom was valid
+        if (classroomId && studentData) {
+          const { error: mappingError } = await supabase
+            .from("student_classrooms")
+            .insert([{
+              student_id: studentData.id,
+              classroom_id: classroomId,
+              academic_year_id: activeAy.id,
+              semester_id: activeSem.id,
+              start_date: today
+            }]);
+
+          if (mappingError) {
+            details.push(`Warning: Failed to map classroom for NIS ${nis}: ${mappingError.message}`);
+          }
+        }
+
+        imported++;
+      }
+
+      setImportReport({ imported, skipped, failed, details });
+
+    } catch (error: unknown) {
+      setImportReport({
+        imported, skipped, failed,
+        details: [`Fatal error during import: ${(error as Error).message}`]
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const classroomCount = new Set(
@@ -131,7 +254,39 @@ export default function StudentImportPage() {
         )}
       </div>
 
-      {rows.length > 0 && (
+      {importReport && (
+        <div className="mt-6 border rounded-xl p-6 bg-white shadow">
+          <h2 className="text-2xl font-bold mb-4">Import Report</h2>
+          <div className="grid grid-cols-3 gap-4 mb-4">
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+              <p className="text-slate-500 text-sm">Imported Successfully</p>
+              <p className="text-3xl font-bold text-green-600">{importReport.imported}</p>
+            </div>
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+              <p className="text-slate-500 text-sm">Skipped (Duplicates)</p>
+              <p className="text-3xl font-bold text-yellow-600">{importReport.skipped}</p>
+            </div>
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+              <p className="text-slate-500 text-sm">Failed</p>
+              <p className="text-3xl font-bold text-red-600">{importReport.failed}</p>
+            </div>
+          </div>
+
+          {importReport.details.length > 0 && (
+            <div className="mt-4 max-h-48 overflow-y-auto bg-slate-50 p-4 border rounded-lg text-sm">
+              <ul className="space-y-1">
+                {importReport.details.map((detail, idx) => (
+                  <li key={idx} className={detail.includes("Failed") || detail.includes("Fatal") ? "text-red-600" : "text-slate-600"}>
+                    • {detail}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+
+      {rows.length > 0 && !importReport && (
         <>
           <div className="grid grid-cols-4 gap-4 mt-6">
             <div className="bg-white rounded-xl shadow p-6">
@@ -190,18 +345,20 @@ export default function StudentImportPage() {
                 </button>
 
                 <button
+                  onClick={handleImport}
                   disabled={
                     !validationResult ||
-                    validationResult.invalid > 0
+                    validationResult.invalid > 0 ||
+                    loading
                   }
                   className={`px-4 py-2 rounded-lg text-white ${
                     validationResult &&
-                    validationResult.invalid === 0
+                    validationResult.invalid === 0 && !loading
                       ? "bg-green-600"
                       : "bg-slate-400"
                   }`}
                 >
-                  Import Students
+                  {loading ? "Importing..." : "Import Students"}
                 </button>
               </div>
             </div>
