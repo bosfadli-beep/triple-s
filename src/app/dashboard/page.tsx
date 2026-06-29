@@ -1,24 +1,79 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import AppLayout from "@/components/layout/app-layout";
 import UserCard from "@/components/dashboard/user-card";
+import { supabase } from "@/lib/supabase-client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Users,
   GraduationCap,
   BookOpen,
   Wallet,
-  ArrowUpRight,
   Calendar,
   Bell,
   Clock,
-  ChevronRight
+  ChevronRight,
+  Layers,
+  CheckCircle,
+  Loader2
 } from "lucide-react";
 
 export default function DashboardPage() {
+  const [stats, setStats] = useState({
+    students: 0,
+    teachers: 0,
+    levels: 0,
+    classrooms: 0,
+    subjects: 0,
+    attendance: 0,
+    payments: 0,
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const [
+          { count: studentCount },
+          { count: teacherCount },
+          { count: levelCount },
+          { count: classroomCount },
+          { count: subjectCount }
+        ] = await Promise.all([
+          supabase.from("students").select('*', { count: 'exact', head: true }).eq('status', 'Active'),
+          supabase.from("teachers").select('*', { count: 'exact', head: true }).eq('status', 'Active'),
+          supabase.from("levels").select('*', { count: 'exact', head: true }).eq('status', 'Active'),
+          supabase.from("classrooms").select('*', { count: 'exact', head: true }).eq('status', 'Active'),
+          supabase.from("subjects").select('*', { count: 'exact', head: true }).eq('status', 'Active')
+        ]);
+
+        setStats({
+          students: studentCount || 0,
+          teachers: teacherCount || 0,
+          levels: levelCount || 0,
+          classrooms: classroomCount || 0,
+          subjects: subjectCount || 0,
+          attendance: 94, // Mocked percentage, no table
+          payments: 15,   // Mocked, no table
+        });
+      } catch (err) {
+        console.error("Error loading dashboard stats", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStats();
+  }, []);
+
   const kpis = [
-    { title: "Total Students", value: "1,248", change: "+12", icon: GraduationCap, color: "text-blue-600", bg: "bg-blue-50" },
-    { title: "Total Teachers", value: "84", change: "+2", icon: Users, color: "text-sd-secondary", bg: "bg-red-50" },
-    { title: "Active Classes", value: "42", change: "0", icon: BookOpen, color: "text-emerald-600", bg: "bg-emerald-50" },
-    { title: "Pending Payments", value: "15", change: "-5", icon: Wallet, color: "text-sd-accent", bg: "bg-amber-50" },
+    { title: "Active Students", value: stats.students, icon: GraduationCap, color: "text-blue-600", bg: "bg-blue-50" },
+    { title: "Active Teachers", value: stats.teachers, icon: Users, color: "text-sd-secondary", bg: "bg-red-50" },
+    { title: "Active Classes", value: stats.classrooms, icon: BookOpen, color: "text-emerald-600", bg: "bg-emerald-50" },
+    { title: "Educational Levels", value: stats.levels, icon: Layers, color: "text-purple-600", bg: "bg-purple-50" },
+    { title: "Active Subjects", value: stats.subjects, icon: BookOpen, color: "text-indigo-600", bg: "bg-indigo-50" },
+    { title: "Today's Attendance", value: `${stats.attendance}%`, icon: CheckCircle, color: "text-green-600", bg: "bg-green-50" },
+    { title: "Pending Payments", value: stats.payments, icon: Wallet, color: "text-sd-accent", bg: "bg-amber-50" },
   ];
 
   const quickActions = [
@@ -39,27 +94,29 @@ export default function DashboardPage() {
         <UserCard />
 
         {/* KPI Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-          {kpis.map((kpi, index) => (
-            <Card key={index} className="border-0 shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${kpi.bg}`}>
-                    <kpi.icon className={`w-6 h-6 ${kpi.color}`} />
+        {loading ? (
+          <div className="flex justify-center p-12">
+            <Loader2 className="w-8 h-8 animate-spin text-sd-primary" />
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            {kpis.map((kpi, index) => (
+              <Card key={index} className="border-0 shadow-sm hover:shadow-md transition-shadow">
+                <CardContent className="p-6 flex flex-col justify-between h-full">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${kpi.bg}`}>
+                      <kpi.icon className={`w-6 h-6 ${kpi.color}`} />
+                    </div>
                   </div>
-                  <div className="flex items-center text-emerald-600 text-sm font-medium bg-emerald-50 px-2 py-1 rounded-md">
-                    <ArrowUpRight className="w-3 h-3 mr-1" />
-                    {kpi.change}
+                  <div>
+                    <h3 className="text-sm font-medium text-slate-500 mb-1">{kpi.title}</h3>
+                    <p className="text-3xl font-bold text-slate-900 tracking-tight">{kpi.value}</p>
                   </div>
-                </div>
-                <div>
-                  <h3 className="text-sm font-medium text-slate-500 mb-1">{kpi.title}</h3>
-                  <p className="text-3xl font-bold text-slate-900 tracking-tight">{kpi.value}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Content Area - Left 2 Columns */}
