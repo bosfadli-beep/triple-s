@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase-client";
-import Link from "next/link";
-import { Search, Edit, Eye, MoreHorizontal, Users, ChevronLeft, ChevronRight } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
+import { FilterToolbar } from "@/components/shared/filter-toolbar";
+import { EmptyState } from "@/components/shared/empty-state";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { ActionDropdown } from "@/components/shared/action-dropdown";
+import { Users, ChevronLeft, ChevronRight } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type Teacher = {
@@ -40,7 +42,6 @@ export default function TeachersTable() {
         query = query.or(`full_name.ilike.%${searchQuery}%,nip.ilike.%${searchQuery}%`);
       }
 
-      // Pagination
       const from = (page - 1) * pageSize;
       const to = from + pageSize - 1;
       query = query.range(from, to).order("full_name", { ascending: true });
@@ -63,42 +64,21 @@ export default function TeachersTable() {
     };
   }, [searchQuery, page]);
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
     setPage(1);
   };
 
   const totalPages = Math.ceil(totalCount / pageSize);
 
-  const getStatusColor = (status: string) => {
-    switch(status) {
-      case 'Active': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
-      case 'Inactive': return 'bg-slate-100 text-slate-700 border-slate-200';
-      case 'On Leave': return 'bg-amber-100 text-amber-700 border-amber-200';
-      case 'Resigned': return 'bg-red-100 text-red-700 border-red-200';
-      default: return 'bg-slate-100 text-slate-700 border-slate-200';
-    }
-  };
-
   return (
     <div className="space-y-4">
-      {/* Filters Bar */}
-      <Card className="border-0 shadow-sm">
-        <CardContent className="p-4 flex flex-col md:flex-row gap-4 justify-between items-center">
-          <div className="relative flex-1 max-w-md w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <Input
-              type="text"
-              placeholder="Search by name or NIP..."
-              className="pl-9 bg-slate-50 border-slate-200 focus-visible:ring-sd-primary h-10 w-full"
-              value={searchQuery}
-              onChange={handleSearchChange}
-            />
-          </div>
-        </CardContent>
-      </Card>
+      <FilterToolbar
+        searchPlaceholder="Search teachers by name or NIP..."
+        searchValue={searchQuery}
+        onSearchChange={handleSearchChange}
+      />
 
-      {/* Main Table */}
       <Card className="border-0 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
@@ -124,11 +104,12 @@ export default function TeachersTable() {
                 ))
               ) : teachers.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-slate-500">
-                    <div className="flex flex-col items-center justify-center">
-                      <Users className="w-12 h-12 text-slate-300 mb-3" />
-                      <p className="text-base font-medium text-slate-900">No teachers found</p>
-                    </div>
+                  <td colSpan={5} className="px-6 py-12">
+                    <EmptyState
+                      icon={Users}
+                      title="No teachers found"
+                      description={searchQuery ? "No teachers match your search query." : "Get started by adding your first teacher."}
+                    />
                   </td>
                 </tr>
               ) : (
@@ -145,30 +126,14 @@ export default function TeachersTable() {
                     <td className="px-6 py-4 font-mono text-slate-600">{teacher.nip}</td>
                     <td className="px-6 py-4 text-slate-600">{teacher.gender === 'L' ? 'Male (L)' : teacher.gender === 'P' ? 'Female (P)' : teacher.gender}</td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusColor(teacher.status)}`}>
-                        {teacher.status}
-                      </span>
+                      <StatusBadge status={teacher.status} />
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Link
-                          href={`/academic/teachers/${teacher.id}`}
-                          className="p-1.5 text-slate-400 hover:text-sd-primary hover:bg-sd-primary/10 rounded-md transition-colors"
-                          title="View Details"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Link>
-                        <Link
-                          href={`/academic/teachers/${teacher.id}/edit`}
-                          className="p-1.5 text-slate-400 hover:text-sd-accent hover:bg-sd-accent/10 rounded-md transition-colors"
-                          title="Edit Teacher"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Link>
-                      </div>
-                      <div className="block group-hover:hidden">
-                        <MoreHorizontal className="w-5 h-5 text-slate-300 ml-auto" />
-                      </div>
+                      <ActionDropdown
+                        viewHref={`/academic/teachers/${teacher.id}`}
+                        editHref={`/academic/teachers/${teacher.id}/edit`}
+                        entityName="Teacher"
+                      />
                     </td>
                   </tr>
                 ))

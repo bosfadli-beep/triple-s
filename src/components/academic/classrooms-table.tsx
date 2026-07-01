@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase-client";
-import Link from "next/link";
-import { Search, Edit, MoreHorizontal, GraduationCap, ChevronLeft, ChevronRight, Eye } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
+import { FilterToolbar } from "@/components/shared/filter-toolbar";
+import { EmptyState } from "@/components/shared/empty-state";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { ActionDropdown } from "@/components/shared/action-dropdown";
+import { GraduationCap, ChevronLeft, ChevronRight } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type Classroom = {
@@ -50,7 +52,6 @@ export default function ClassroomsTable() {
         query = query.ilike("name", `%${searchQuery}%`);
       }
 
-      // Pagination
       const from = (page - 1) * pageSize;
       const to = from + pageSize - 1;
       query = query.range(from, to).order("name", { ascending: true });
@@ -74,38 +75,21 @@ export default function ClassroomsTable() {
     };
   }, [searchQuery, page]);
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
     setPage(1);
   };
 
   const totalPages = Math.ceil(totalCount / pageSize);
 
-  const getStatusColor = (status: string) => {
-    return status === 'Active'
-      ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
-      : 'bg-slate-100 text-slate-700 border-slate-200';
-  };
-
   return (
     <div className="space-y-4">
-      {/* Filters Bar */}
-      <Card className="border-0 shadow-sm">
-        <CardContent className="p-4 flex flex-col md:flex-row gap-4 justify-between items-center">
-          <div className="relative flex-1 max-w-md w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <Input
-              type="text"
-              placeholder="Search classrooms by name..."
-              className="pl-9 bg-slate-50 border-slate-200 focus-visible:ring-sd-primary h-10 w-full"
-              value={searchQuery}
-              onChange={handleSearchChange}
-            />
-          </div>
-        </CardContent>
-      </Card>
+      <FilterToolbar
+        searchPlaceholder="Search classrooms by name..."
+        searchValue={searchQuery}
+        onSearchChange={handleSearchChange}
+      />
 
-      {/* Main Table */}
       <Card className="border-0 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
@@ -135,11 +119,12 @@ export default function ClassroomsTable() {
                 ))
               ) : classrooms.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-slate-500">
-                    <div className="flex flex-col items-center justify-center">
-                      <GraduationCap className="w-12 h-12 text-slate-300 mb-3" />
-                      <p className="text-base font-medium text-slate-900">No classrooms found</p>
-                    </div>
+                  <td colSpan={7} className="px-6 py-12">
+                    <EmptyState
+                      icon={GraduationCap}
+                      title="No classrooms found"
+                      description={searchQuery ? "No classrooms match your search." : "Get started by adding your first classroom."}
+                    />
                   </td>
                 </tr>
               ) : (
@@ -151,30 +136,14 @@ export default function ClassroomsTable() {
                     <td className="px-6 py-4 text-slate-700">{classroom.academic_years?.name || "-"}</td>
                     <td className="px-6 py-4 text-slate-700">{classroom.capacity}</td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusColor(classroom.status)}`}>
-                        {classroom.status}
-                      </span>
+                      <StatusBadge status={classroom.status} />
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Link
-                          href={`/academic/classrooms/${classroom.id}`}
-                          className="p-1.5 text-slate-400 hover:text-sd-primary hover:bg-sd-primary/10 rounded-md transition-colors"
-                          title="View Details"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Link>
-                        <Link
-                          href={`/academic/classrooms/${classroom.id}/edit`}
-                          className="p-1.5 text-slate-400 hover:text-sd-accent hover:bg-sd-accent/10 rounded-md transition-colors"
-                          title="Edit Classroom"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Link>
-                      </div>
-                      <div className="block group-hover:hidden">
-                        <MoreHorizontal className="w-5 h-5 text-slate-300 ml-auto" />
-                      </div>
+                      <ActionDropdown
+                        viewHref={`/academic/classrooms/${classroom.id}`}
+                        editHref={`/academic/classrooms/${classroom.id}/edit`}
+                        entityName="Classroom"
+                      />
                     </td>
                   </tr>
                 ))
