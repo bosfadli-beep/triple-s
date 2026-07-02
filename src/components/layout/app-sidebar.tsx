@@ -159,6 +159,29 @@ export default function AppSidebar() {
           </nav>
         </div>
 
+        {/* MyExam Section */}
+        <div>
+          {!isCollapsed && (
+            <div className="px-3 mb-3 text-xs font-bold text-white/40 uppercase tracking-widest mt-6">
+              MyExam
+            </div>
+          )}
+          <nav className="space-y-1">
+            <Link
+              href="/myexam/question-bank"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all group ${
+                pathname.startsWith("/myexam/question-bank")
+                  ? "bg-white/15 text-white shadow-sm"
+                  : "text-white/70 hover:bg-white/10 hover:text-white"
+              }`}
+              title={isCollapsed ? "Question Bank" : undefined}
+            >
+              <FileEdit className={`w-5 h-5 shrink-0 transition-colors ${pathname.startsWith("/myexam/question-bank") ? "text-white" : "text-white/50 group-hover:text-white"}`} />
+              {!isCollapsed && <span className="font-medium text-sm">Question Bank</span>}
+            </Link>
+          </nav>
+        </div>
+
         {/* Operations Section */}
         <div>
           {!isCollapsed && (
