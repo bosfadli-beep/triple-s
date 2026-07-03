@@ -43,12 +43,16 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
+  // Only redirect authenticated users hitting the login page
+  // if they are not already being redirected.
   if (user && isAuthPage) {
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'
     return NextResponse.redirect(url)
   }
 
+  // To prevent Next.js from throwing a 307 loop if we accidentally hit /dashboard again,
+  // we just return the modified supabaseResponse directly.
   return supabaseResponse
 }
 
