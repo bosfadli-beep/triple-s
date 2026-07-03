@@ -18,7 +18,11 @@ import {
   Layers,
   Users,
   BookMarked,
-  DoorOpen
+  DoorOpen,
+  Cpu,
+  Bot,
+  MessageSquare,
+  Activity
 } from "lucide-react";
 import { useState } from "react";
 
@@ -26,8 +30,10 @@ export default function AppSidebar() {
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [academicOpen, setAcademicOpen] = useState(true);
+  const [aiOpen, setAiOpen] = useState(false);
 
   const isAcademicActive = pathname.startsWith("/academic");
+  const isAiActive = pathname.startsWith("/ai");
 
   return (
     <aside
@@ -179,6 +185,84 @@ export default function AppSidebar() {
               <FileEdit className={`w-5 h-5 shrink-0 transition-colors ${pathname.startsWith("/myexam/question-bank") ? "text-white" : "text-white/50 group-hover:text-white"}`} />
               {!isCollapsed && <span className="font-medium text-sm">Question Bank</span>}
             </Link>
+          </nav>
+        </div>
+
+        {/* AI Center Section */}
+        <div>
+          {!isCollapsed && (
+            <div className="px-3 mb-3 text-xs font-bold text-white/40 uppercase tracking-widest mt-6">
+              AI Center
+            </div>
+          )}
+          <nav className="space-y-1">
+            <div>
+              <button
+                onClick={() => {
+                  if (isCollapsed) setIsCollapsed(false);
+                  setAiOpen(!aiOpen);
+                }}
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all group ${
+                  isAiActive && !aiOpen && !isCollapsed
+                    ? "bg-white/10 text-white"
+                    : "text-white/70 hover:bg-white/10 hover:text-white"
+                }`}
+                title={isCollapsed ? "AI Center" : undefined}
+              >
+                <div className="flex items-center gap-3">
+                  <Cpu className={`w-5 h-5 shrink-0 transition-colors ${isAiActive ? "text-white" : "text-white/50 group-hover:text-white"}`} />
+                  {!isCollapsed && <span className="font-medium text-sm">AI Tools</span>}
+                </div>
+                {!isCollapsed && (
+                  <ChevronDown className={`w-4 h-4 transition-transform duration-200 text-white/40 ${aiOpen ? "rotate-180" : ""}`} />
+                )}
+              </button>
+
+              <div className={`overflow-hidden transition-all duration-300 ease-in-out ${aiOpen && !isCollapsed ? "max-h-64 opacity-100" : "max-h-0 opacity-0"}`}>
+                <div className="pl-11 pr-3 py-2 space-y-1 relative before:absolute before:left-6 before:top-2 before:bottom-2 before:w-px before:bg-white/10">
+                  <Link
+                    href="/ai"
+                    className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-all ${
+                      pathname === "/ai" ? "bg-white/15 text-white font-medium shadow-sm" : "text-white/60 hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    <Activity className="w-4 h-4" /> Dashboard
+                  </Link>
+                  <Link
+                    href="/ai/prompts"
+                    className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-all ${
+                      pathname.startsWith("/ai/prompts") ? "bg-white/15 text-white font-medium shadow-sm" : "text-white/60 hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    <MessageSquare className="w-4 h-4" /> Prompts
+                  </Link>
+                  <Link
+                    href="/ai/jobs"
+                    className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-all ${
+                      pathname.startsWith("/ai/jobs") ? "bg-white/15 text-white font-medium shadow-sm" : "text-white/60 hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    <Activity className="w-4 h-4" /> Job History
+                  </Link>
+                  <Link
+                    href="/ai/providers"
+                    className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-all ${
+                      pathname.startsWith("/ai/providers") ? "bg-white/15 text-white font-medium shadow-sm" : "text-white/60 hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    <Bot className="w-4 h-4" /> Providers
+                  </Link>
+                  <Link
+                    href="/ai/settings"
+                    className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-all ${
+                      pathname.startsWith("/ai/settings") ? "bg-white/15 text-white font-medium shadow-sm" : "text-white/60 hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    <Settings className="w-4 h-4" /> Settings
+                  </Link>
+                </div>
+              </div>
+            </div>
           </nav>
         </div>
 
