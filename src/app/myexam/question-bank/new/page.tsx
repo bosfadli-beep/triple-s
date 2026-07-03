@@ -30,7 +30,7 @@ export default function NewQuestionBankPage() {
       try {
         const [subjRes, levelRes] = await Promise.all([
           supabase.from("subjects").select("id, name").eq("status", "Active"),
-          supabase.from("levels").select("id, name").eq("status", "Active"),
+          supabase.from("levels").select("id, name"),
         ]);
         if (subjRes.data) setSubjects(subjRes.data);
         if (levelRes.data) setLevels(levelRes.data);

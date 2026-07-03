@@ -35,7 +35,7 @@ export default function EditClassroomPage() {
       try {
         const [ayRes, levelsRes, teachersRes, classroomRes] = await Promise.all([
           supabase.from("academic_years").select("id, name, is_active").order("name", { ascending: false }),
-          supabase.from("levels").select("id, name").order("order_idx"),
+          supabase.from("levels").select("id, name").order("sort_order"),
           supabase.from("teachers").select("id, full_name").eq("status", "Active").order("full_name"),
           supabase.from("classrooms").select("*").eq("id", id).single()
         ]);

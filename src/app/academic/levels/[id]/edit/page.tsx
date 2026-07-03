@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase-client";
 import { ChevronLeft, Save, Layers, Loader as Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FormField, FormInput, FormSelect } from "@/components/shared/form-fields";
+import { FormField, FormInput } from "@/components/shared/form-fields";
 
 export default function EditLevelPage() {
   const router = useRouter();
@@ -18,9 +18,7 @@ export default function EditLevelPage() {
 
   const [formData, setFormData] = useState({
     name: "",
-    code: "",
-    order_idx: "",
-    status: "Active",
+    sort_order: "",
   });
 
   useEffect(() => {
@@ -36,9 +34,7 @@ export default function EditLevelPage() {
         if (data) {
           setFormData({
             name: data.name,
-            code: data.code,
-            order_idx: data.order_idx.toString(),
-            status: data.status,
+            sort_order: data.sort_order?.toString() || "0",
           });
         }
       } catch (err: unknown) {
@@ -64,9 +60,7 @@ export default function EditLevelPage() {
         .from("levels")
         .update({
           name: formData.name,
-          code: formData.code,
-          order_idx: parseInt(formData.order_idx, 10),
-          status: formData.status
+          sort_order: parseInt(formData.sort_order, 10) || 0,
         })
         .eq("id", id);
 
@@ -93,7 +87,6 @@ export default function EditLevelPage() {
   return (
     <AppLayout>
       <div className="max-w-2xl mx-auto space-y-6">
-        {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Button variant="outline" size="icon" onClick={() => router.back()} className="h-9 w-9 bg-white">
@@ -125,22 +118,9 @@ export default function EditLevelPage() {
                 <FormInput required name="name" value={formData.name} onChange={handleChange} placeholder="e.g. Grade 1" />
               </FormField>
 
-              <FormField label="Code" required>
-                <FormInput required name="code" value={formData.code} onChange={handleChange} placeholder="e.g. GR1" className="uppercase" />
+              <FormField label="Sort Order" required>
+                <FormInput required type="number" name="sort_order" value={formData.sort_order} onChange={handleChange} placeholder="e.g. 1" />
               </FormField>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField label="Display Order" required>
-                  <FormInput required type="number" name="order_idx" value={formData.order_idx} onChange={handleChange} placeholder="e.g. 1" />
-                </FormField>
-
-                <FormField label="Status" required>
-                  <FormSelect required name="status" value={formData.status} onChange={handleChange}>
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                  </FormSelect>
-                </FormField>
-              </div>
             </CardContent>
           </Card>
 

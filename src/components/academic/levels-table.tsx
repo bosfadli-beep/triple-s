@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase-client";
 import { FilterToolbar } from "@/components/shared/filter-toolbar";
 import { EmptyState } from "@/components/shared/empty-state";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { ActionDropdown } from "@/components/shared/action-dropdown";
 import { TableShell } from "@/components/shared/data-table";
 import { Pagination } from "@/components/shared/pagination";
@@ -14,12 +13,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 type Level = {
   id: string;
   name: string;
-  code: string;
-  order_idx: number;
-  status: string;
+  sort_order: number;
 };
 
-const HEADERS = ["Order", "Code", "Name", "Status", "Actions"];
+const HEADERS = ["Order", "Name", "Actions"];
 
 export default function LevelsTable() {
   const [levels, setLevels] = useState<Level[]>([]);
@@ -41,12 +38,12 @@ export default function LevelsTable() {
         .select("*", { count: "exact" });
 
       if (searchQuery) {
-        query = query.or(`name.ilike.%${searchQuery}%,code.ilike.%${searchQuery}%`);
+        query = query.ilike("name", `%${searchQuery}%`);
       }
 
       const from = (page - 1) * pageSize;
       const to = from + pageSize - 1;
-      query = query.range(from, to).order("order_idx", { ascending: true });
+      query = query.range(from, to).order("sort_order", { ascending: true });
 
       const { data, count, error } = await query;
 
@@ -76,7 +73,7 @@ export default function LevelsTable() {
   return (
     <div className="space-y-4">
       <FilterToolbar
-        searchPlaceholder="Search levels by name or code..."
+        searchPlaceholder="Search levels by name..."
         searchValue={searchQuery}
         onSearchChange={handleSearchChange}
       />
@@ -86,15 +83,13 @@ export default function LevelsTable() {
           Array.from({ length: 5 }).map((_, i) => (
             <tr key={i}>
               <td className="px-6 py-4"><Skeleton className="h-4 w-8" /></td>
-              <td className="px-6 py-4"><Skeleton className="h-4 w-16" /></td>
               <td className="px-6 py-4"><Skeleton className="h-4 w-32" /></td>
-              <td className="px-6 py-4"><Skeleton className="h-6 w-20 rounded-full" /></td>
               <td className="px-6 py-4"><Skeleton className="h-8 w-8 ml-auto rounded-md" /></td>
             </tr>
           ))
         ) : levels.length === 0 ? (
           <tr>
-            <td colSpan={5} className="px-6 py-12">
+            <td colSpan={3} className="px-6 py-12">
               <EmptyState
                 icon={Layers}
                 title="No levels found"
@@ -105,12 +100,8 @@ export default function LevelsTable() {
         ) : (
           levels.map((level) => (
             <tr key={level.id} className="hover:bg-slate-50/50 transition-colors group">
-              <td className="px-6 py-4 font-mono text-slate-500">{level.order_idx}</td>
-              <td className="px-6 py-4 font-medium text-slate-900">{level.code}</td>
-              <td className="px-6 py-4 text-slate-700">{level.name}</td>
-              <td className="px-6 py-4">
-                <StatusBadge status={level.status} />
-              </td>
+              <td className="px-6 py-4 font-mono text-slate-500">{level.sort_order}</td>
+              <td className="px-6 py-4 font-medium text-slate-900">{level.name}</td>
               <td className="px-6 py-4 text-right">
                 <ActionDropdown
                   editHref={`/academic/levels/${level.id}/edit`}

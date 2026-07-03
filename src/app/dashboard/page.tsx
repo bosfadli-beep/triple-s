@@ -5,22 +5,7 @@ import AppLayout from "@/components/layout/app-layout";
 import UserCard from "@/components/dashboard/user-card";
 import { supabase } from "@/lib/supabase-client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Users,
-  GraduationCap,
-  BookOpen,
-  Wallet,
-  Calendar,
-  Bell,
-  Clock,
-  ChevronRight,
-  Layers,
-  CheckCircle,
-  Loader2,
-  Activity,
-  CreditCard,
-  UserPlus
-} from "lucide-react";
+import { Users, GraduationCap, BookOpen, Wallet, Calendar, Bell, Clock, ChevronRight, Layers, CircleCheck as CheckCircle, Loader as Loader2, Activity, CreditCard, UserPlus } from "lucide-react";
 import { PageContainer } from "@/components/shared/page-container";
 
 export default function DashboardPage() {
@@ -47,7 +32,7 @@ export default function DashboardPage() {
         ] = await Promise.all([
           supabase.from("students").select('*', { count: 'exact', head: true }).eq('status', 'Active'),
           supabase.from("teachers").select('*', { count: 'exact', head: true }).eq('status', 'Active'),
-          supabase.from("levels").select('*', { count: 'exact', head: true }).eq('status', 'Active'),
+          supabase.from("levels").select('*', { count: 'exact', head: true }),
           supabase.from("classrooms").select('*', { count: 'exact', head: true }).eq('status', 'Active'),
           supabase.from("subjects").select('*', { count: 'exact', head: true }).eq('status', 'Active')
         ]);
