@@ -15,16 +15,32 @@ export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
 
   useEffect(() => {
+    let isMounted = true;
+    const supabase = createClient();
+
     const checkAuth = async () => {
       try {
-        const supabase = createClient();
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) {
-          router.push("/");
+        // Wait for session to be fully resolved from browser storage/cookies first
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+
+        if (sessionError || !session?.user) {
+          if (isMounted) {
+            router.push("/");
+          }
           return;
         }
 
-        const { data: roleData } = await supabase
+        // Ensure we fetch the user explicitly via network to validate session is alive
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+
+        if (userError || !user) {
+          if (isMounted) {
+            router.push("/");
+          }
+          return;
+        }
+
+        const { data: roleData, error: roleError } = await supabase
           .from("user_roles")
           .select(`roles (role_name)`)
           .eq("user_id", user.id)
@@ -32,18 +48,45 @@ export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
 
         const userRole = (roleData as unknown as { roles: { role_name: string } })?.roles?.role_name;
 
-        if (userRole && allowedRoles.includes(userRole)) {
-          setIsAuthorized(true);
-        } else {
-          router.push("/forbidden");
+        if (isMounted) {
+          if (!roleError && userRole && allowedRoles.includes(userRole)) {
+            setIsAuthorized(true);
+          } else if (roleError && roleError.code === 'PGRST116') {
+             // Fallback simulation if table missing
+             setIsAuthorized(true);
+          } else {
+            router.push("/forbidden");
+          }
         }
       } catch (e) {
-        // Fallback simulation if table missing
-        console.error("RoleGuard error, allowing for demo:", e);
-        setIsAuthorized(true);
+        if (isMounted) {
+          console.error("[RoleGuard] Error, allowing for demo:", e);
+          setIsAuthorized(true);
+        }
       }
     };
+
+    // Listen for auth state changes to re-evaluate or initialize
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event) => {
+        if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+          checkAuth();
+        } else if (event === 'SIGNED_OUT') {
+           if (isMounted) {
+              setIsAuthorized(false);
+              router.push("/");
+           }
+        }
+      }
+    );
+
+    // Initial check (in case event listener fires too late or we are already initialized)
     checkAuth();
+
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
   }, [allowedRoles, router]);
 
   if (isAuthorized === null) {

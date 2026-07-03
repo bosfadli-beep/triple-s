@@ -21,17 +21,22 @@ export default function LoginPage() {
     setIsLoading(true);
     setErrorMsg("");
 
+    console.log("[Login] Attempting sign in...");
+
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({
+    const { error, data } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
     if (error) {
+      console.log("[Login] Auth error:", error.message);
       setErrorMsg(error.message);
       setIsLoading(false);
       return;
     }
+
+    console.log("[Login] Auth success. Redirecting to /dashboard. Session:", !!data.session);
 
     router.push("/dashboard");
     router.refresh();
@@ -39,9 +44,7 @@ export default function LoginPage() {
 
   return (
     <main className="min-h-screen flex bg-sd-background">
-      {/* Left Column - Branding */}
       <div className="hidden lg:flex flex-1 bg-sd-primary flex-col justify-between p-12 text-white relative overflow-hidden">
-        {/* Abstract Background Element */}
         <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-white/[0.02] rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
         <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-sd-secondary/[0.05] rounded-full blur-3xl translate-y-1/3 -translate-x-1/4"></div>
 
@@ -73,9 +76,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Right Column - Login Form */}
       <div className="flex-1 flex items-center justify-center p-8 relative">
-        {/* Mobile Header (visible only on small screens) */}
         <div className="absolute top-8 left-8 flex items-center gap-3 lg:hidden">
             <div className="w-8 h-8 rounded-lg bg-sd-primary flex items-center justify-center">
               <School className="w-5 h-5 text-white" />

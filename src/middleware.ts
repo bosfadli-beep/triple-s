@@ -6,6 +6,8 @@ export async function middleware(request: NextRequest) {
     request,
   })
 
+  console.log(`[Middleware] Path requested: ${request.nextUrl.pathname}`);
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -31,6 +33,8 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
+  console.log(`[Middleware] User authenticated: ${!!user}`);
+
   const isAuthPage = request.nextUrl.pathname === '/' || request.nextUrl.pathname.startsWith('/auth')
   const isProtected = request.nextUrl.pathname.startsWith('/dashboard') ||
                       request.nextUrl.pathname.startsWith('/academic') ||
@@ -38,21 +42,19 @@ export async function middleware(request: NextRequest) {
                       request.nextUrl.pathname.startsWith('/communications')
 
   if (!user && isProtected) {
+    console.log(`[Middleware] Redirecting unauthenticated user to /`);
     const url = request.nextUrl.clone()
     url.pathname = '/'
     return NextResponse.redirect(url)
   }
 
-  // Only redirect authenticated users hitting the login page
-  // if they are not already being redirected.
   if (user && isAuthPage) {
+    console.log(`[Middleware] Redirecting authenticated user to /dashboard`);
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'
     return NextResponse.redirect(url)
   }
 
-  // To prevent Next.js from throwing a 307 loop if we accidentally hit /dashboard again,
-  // we just return the modified supabaseResponse directly.
   return supabaseResponse
 }
 
