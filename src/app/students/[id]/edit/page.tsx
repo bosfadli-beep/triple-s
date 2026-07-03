@@ -4,10 +4,10 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import AppLayout from "@/components/layout/app-layout";
 import { supabase } from "@/lib/supabase-client";
-import { ChevronLeft, Save, User, MapPin, GraduationCap, Calendar, Loader2 } from "lucide-react";
+import { ChevronLeft, Save, User, MapPin, GraduationCap, Calendar, Loader as Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FormField, FormInput, FormSelect, FormTextarea } from "@/components/shared/form-fields";
 
 export default function EditStudentPage() {
   const router = useRouter();
@@ -192,35 +192,30 @@ export default function EditStudentPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-6 space-y-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-700">Full Name <span className="text-red-500">*</span></label>
-                    <Input required name="full_name" value={formData.full_name} onChange={handleChange} placeholder="Enter student's full name" className="bg-slate-50 focus-visible:ring-sd-primary" />
-                  </div>
+                  <FormField label="Full Name" required>
+                    <FormInput required name="full_name" value={formData.full_name} onChange={handleChange} placeholder="Enter student's full name" />
+                  </FormField>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-slate-700">Gender <span className="text-red-500">*</span></label>
-                      <select required name="gender" value={formData.gender} onChange={handleChange} className="w-full h-10 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary focus:border-transparent text-slate-700">
+                    <FormField label="Gender" required>
+                      <FormSelect required name="gender" value={formData.gender} onChange={handleChange}>
                         <option value="">Select Gender</option>
                         <option value="L">Laki-laki (L)</option>
                         <option value="P">Perempuan (P)</option>
-                      </select>
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-slate-700">Religion</label>
-                      <Input name="religion" value={formData.religion} onChange={handleChange} placeholder="e.g. Islam, Kristen" className="bg-slate-50 focus-visible:ring-sd-primary" />
-                    </div>
+                      </FormSelect>
+                    </FormField>
+                    <FormField label="Religion">
+                      <FormInput name="religion" value={formData.religion} onChange={handleChange} placeholder="e.g. Islam, Kristen" />
+                    </FormField>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-slate-700">Birth Place</label>
-                      <Input name="birth_place" value={formData.birth_place} onChange={handleChange} placeholder="City of birth" className="bg-slate-50 focus-visible:ring-sd-primary" />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-slate-700">Birth Date</label>
-                      <Input type="date" name="birth_date" value={formData.birth_date} onChange={handleChange} className="bg-slate-50 focus-visible:ring-sd-primary text-slate-700" />
-                    </div>
+                    <FormField label="Birth Place">
+                      <FormInput name="birth_place" value={formData.birth_place} onChange={handleChange} placeholder="City of birth" />
+                    </FormField>
+                    <FormField label="Birth Date">
+                      <FormInput type="date" name="birth_date" value={formData.birth_date} onChange={handleChange} className="text-slate-700" />
+                    </FormField>
                   </div>
                 </CardContent>
               </Card>
@@ -233,16 +228,14 @@ export default function EditStudentPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-6">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-700">Address</label>
-                    <textarea
+                  <FormField label="Address">
+                    <FormTextarea
                       name="address"
                       value={formData.address}
                       onChange={handleChange}
                       placeholder="Full residential address"
-                      className="w-full min-h-[100px] p-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary focus:border-transparent resize-y"
                     />
-                  </div>
+                  </FormField>
                 </CardContent>
               </Card>
             </div>
@@ -257,22 +250,21 @@ export default function EditStudentPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-6 space-y-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-700">NIS (Local ID) <span className="text-red-500">*</span></label>
-                    <Input required name="nis" value={formData.nis} onChange={handleChange} placeholder="Nomor Induk Siswa" className="bg-slate-50 focus-visible:ring-sd-primary font-mono text-sm" />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-700">NISN (National ID)</label>
-                    <Input name="nisn" value={formData.nisn} onChange={handleChange} placeholder="Nomor Induk Siswa Nasional" className="bg-slate-50 focus-visible:ring-sd-primary font-mono text-sm" />
-                  </div>
+                  <FormField label="NIS (Local ID)" required>
+                    <FormInput required name="nis" value={formData.nis} onChange={handleChange} placeholder="Nomor Induk Siswa" className="font-mono text-sm" />
+                  </FormField>
+                  <FormField label="NISN (National ID)">
+                    <FormInput name="nisn" value={formData.nisn} onChange={handleChange} placeholder="Nomor Induk Siswa Nasional" className="font-mono text-sm" />
+                  </FormField>
                   <div className="space-y-2 pt-2 border-t border-slate-100 mt-4">
-                    <label className="text-sm font-medium text-slate-700">Assign Classroom</label>
-                    <select name="current_classroom_id" value={formData.current_classroom_id} onChange={handleChange} className="w-full h-10 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary focus:border-transparent text-slate-700">
-                      <option value="">Unassigned</option>
-                      {classrooms.map(c => (
-                        <option key={c.id} value={c.id}>{c.name}</option>
-                      ))}
-                    </select>
+                    <FormField label="Assign Classroom">
+                      <FormSelect name="current_classroom_id" value={formData.current_classroom_id} onChange={handleChange}>
+                        <option value="">Unassigned</option>
+                        {classrooms.map(c => (
+                          <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                      </FormSelect>
+                    </FormField>
                   </div>
                 </CardContent>
               </Card>
@@ -285,15 +277,14 @@ export default function EditStudentPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-6 space-y-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-700">Current Status <span className="text-red-500">*</span></label>
-                    <select required name="status" value={formData.status} onChange={handleChange} className="w-full h-10 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary focus:border-transparent text-slate-700">
+                  <FormField label="Current Status" required>
+                    <FormSelect required name="status" value={formData.status} onChange={handleChange}>
                       <option value="Active">Active</option>
                       <option value="Inactive">Inactive</option>
                       <option value="Graduated">Graduated</option>
                       <option value="Transferred">Transferred</option>
-                    </select>
-                  </div>
+                    </FormSelect>
+                  </FormField>
                 </CardContent>
               </Card>
             </div>

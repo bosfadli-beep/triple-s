@@ -4,10 +4,10 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import AppLayout from "@/components/layout/app-layout";
 import { supabase } from "@/lib/supabase-client";
-import { ChevronLeft, Save, GraduationCap, Loader2 } from "lucide-react";
+import { ChevronLeft, Save, GraduationCap, Loader as Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FormField, FormInput, FormSelect } from "@/components/shared/form-fields";
 
 export default function EditClassroomPage() {
   const router = useRouter();
@@ -139,57 +139,51 @@ export default function EditClassroomPage() {
             <CardContent className="p-6 space-y-4">
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Classroom Name <span className="text-red-500">*</span></label>
-                  <Input required name="name" value={formData.name} onChange={handleChange} placeholder="e.g. 1A" className="bg-slate-50 focus-visible:ring-sd-primary" />
-                </div>
+                <FormField label="Classroom Name" required>
+                  <FormInput required name="name" value={formData.name} onChange={handleChange} placeholder="e.g. 1A" />
+                </FormField>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Capacity <span className="text-red-500">*</span></label>
-                  <Input required type="number" name="capacity" value={formData.capacity} onChange={handleChange} className="bg-slate-50 focus-visible:ring-sd-primary" />
-                </div>
+                <FormField label="Capacity" required>
+                  <FormInput required type="number" name="capacity" value={formData.capacity} onChange={handleChange} />
+                </FormField>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Academic Year <span className="text-red-500">*</span></label>
-                  <select required name="academic_year_id" value={formData.academic_year_id} onChange={handleChange} className="w-full h-10 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700">
+                <FormField label="Academic Year" required>
+                  <FormSelect required name="academic_year_id" value={formData.academic_year_id} onChange={handleChange}>
                     <option value="">Select Year</option>
                     {academicYears.map(ay => (
                       <option key={ay.id} value={ay.id}>{ay.name}</option>
                     ))}
-                  </select>
-                </div>
+                  </FormSelect>
+                </FormField>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Level <span className="text-red-500">*</span></label>
-                  <select required name="level_id" value={formData.level_id} onChange={handleChange} className="w-full h-10 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700">
+                <FormField label="Level" required>
+                  <FormSelect required name="level_id" value={formData.level_id} onChange={handleChange}>
                     <option value="">Select Level</option>
                     {levels.map(l => (
                       <option key={l.id} value={l.id}>{l.name}</option>
                     ))}
-                  </select>
-                </div>
+                  </FormSelect>
+                </FormField>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Homeroom Teacher</label>
-                  <select name="homeroom_teacher_id" value={formData.homeroom_teacher_id} onChange={handleChange} className="w-full h-10 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700">
+                <FormField label="Homeroom Teacher">
+                  <FormSelect name="homeroom_teacher_id" value={formData.homeroom_teacher_id} onChange={handleChange}>
                     <option value="">Unassigned</option>
                     {teachers.map(t => (
                       <option key={t.id} value={t.id}>{t.full_name}</option>
                     ))}
-                  </select>
-                </div>
+                  </FormSelect>
+                </FormField>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Status <span className="text-red-500">*</span></label>
-                  <select required name="status" value={formData.status} onChange={handleChange} className="w-full h-10 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700">
+                <FormField label="Status" required>
+                  <FormSelect required name="status" value={formData.status} onChange={handleChange}>
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
-                  </select>
-                </div>
+                  </FormSelect>
+                </FormField>
               </div>
 
             </CardContent>

@@ -4,10 +4,10 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import AppLayout from "@/components/layout/app-layout";
 import { supabase } from "@/lib/supabase-client";
-import { ChevronLeft, Save, BookOpen, Loader2 } from "lucide-react";
+import { ChevronLeft, Save, BookOpen, Loader as Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FormField, FormInput, FormSelect } from "@/components/shared/form-fields";
 
 export default function EditSubjectPage() {
   const router = useRouter();
@@ -119,24 +119,21 @@ export default function EditSubjectPage() {
             </CardHeader>
             <CardContent className="p-6 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Code <span className="text-red-500">*</span></label>
-                  <Input required name="code" value={formData.code} onChange={handleChange} placeholder="e.g. MAT" className="bg-slate-50 focus-visible:ring-sd-primary uppercase" />
-                </div>
+                <FormField label="Code" required>
+                  <FormInput required name="code" value={formData.code} onChange={handleChange} placeholder="e.g. MAT" className="uppercase" />
+                </FormField>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Status <span className="text-red-500">*</span></label>
-                  <select required name="status" value={formData.status} onChange={handleChange} className="w-full h-10 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700">
+                <FormField label="Status" required>
+                  <FormSelect required name="status" value={formData.status} onChange={handleChange}>
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
-                  </select>
-                </div>
+                  </FormSelect>
+                </FormField>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700">Name <span className="text-red-500">*</span></label>
-                <Input required name="name" value={formData.name} onChange={handleChange} placeholder="e.g. Mathematics" className="bg-slate-50 focus-visible:ring-sd-primary" />
-              </div>
+              <FormField label="Name" required>
+                <FormInput required name="name" value={formData.name} onChange={handleChange} placeholder="e.g. Mathematics" />
+              </FormField>
             </CardContent>
           </Card>
 

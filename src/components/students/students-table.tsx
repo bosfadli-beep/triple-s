@@ -6,8 +6,9 @@ import { FilterToolbar } from "@/components/shared/filter-toolbar";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ActionDropdown } from "@/components/shared/action-dropdown";
-import { ChevronLeft, ChevronRight, User } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { TableShell } from "@/components/shared/data-table";
+import { Pagination } from "@/components/shared/pagination";
+import { User } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type Classroom = {
@@ -26,17 +27,17 @@ type Student = {
   } | null;
 };
 
+const HEADERS = ["Student", "NIS", "Gender", "Classroom", "Status", "Actions"];
+
 export default function StudentsTable() {
   const [students, setStudents] = useState<Student[]>([]);
   const [classrooms, setClassrooms] = useState<Classroom[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Filters
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedClassroom, setSelectedClassroom] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
 
-  // Pagination
   const [page, setPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const pageSize = 10;
@@ -172,104 +173,70 @@ export default function StudentsTable() {
         filters={filters}
       />
 
-      <Card className="border-0 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-100 font-semibold sticky top-0">
-              <tr>
-                <th className="px-6 py-4">Student</th>
-                <th className="px-6 py-4">NIS</th>
-                <th className="px-6 py-4">Gender</th>
-                <th className="px-6 py-4">Classroom</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
-              {loading ? (
-                Array.from({length: 5}).map((_, i) => (
-                  <tr key={i}>
-                    <td className="px-6 py-4"><div className="flex items-center gap-3"><Skeleton className="w-8 h-8 rounded-full" /><Skeleton className="h-4 w-32" /></div></td>
-                    <td className="px-6 py-4"><Skeleton className="h-4 w-24" /></td>
-                    <td className="px-6 py-4"><Skeleton className="h-4 w-16" /></td>
-                    <td className="px-6 py-4"><Skeleton className="h-4 w-20" /></td>
-                    <td className="px-6 py-4"><Skeleton className="h-6 w-20 rounded-full" /></td>
-                    <td className="px-6 py-4"><Skeleton className="h-8 w-8 ml-auto rounded-md" /></td>
-                  </tr>
-                ))
-              ) : students.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-12">
-                    <EmptyState
-                      icon={User}
-                      title="No students found"
-                      description="Try adjusting your search query or filters to find what you're looking for."
-                    />
-                  </td>
-                </tr>
-              ) : (
-                students.map((student) => (
-                  <tr key={student.id} className="hover:bg-slate-50/50 transition-colors group">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-sd-primary/10 flex items-center justify-center text-sd-primary font-bold text-xs shrink-0">
-                          {student.full_name.charAt(0)}
-                        </div>
-                        <span className="font-medium text-slate-900">{student.full_name}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-slate-600 font-medium">{student.nis}</td>
-                    <td className="px-6 py-4 text-slate-600">{student.gender}</td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center px-2 py-1 rounded bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200">
-                        {student.classrooms?.name || "Unassigned"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <StatusBadge status={student.status} />
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <ActionDropdown
-                        viewHref={`/students/${student.id}`}
-                        editHref={`/students/${student.id}/edit`}
-                        entityName="Student"
-                      />
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Pagination Controls */}
-        {!loading && totalPages > 0 && (
-          <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/50">
-            <span className="text-sm text-slate-500">
-              Showing <span className="font-medium text-slate-900">{(page - 1) * pageSize + 1}</span> to <span className="font-medium text-slate-900">{Math.min(page * pageSize, totalCount)}</span> of <span className="font-medium text-slate-900">{totalCount}</span> results
-            </span>
-            <div className="flex items-center gap-1">
-              <button
-                disabled={page === 1}
-                onClick={() => setPage((p) => p - 1)}
-                className="p-1.5 rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <div className="px-3 py-1 text-sm font-medium text-slate-700">
-                Page {page} of {totalPages}
-              </div>
-              <button
-                disabled={page === totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                className="p-1.5 rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
+      <TableShell headers={HEADERS}>
+        {loading ? (
+          Array.from({length: 5}).map((_, i) => (
+            <tr key={i}>
+              <td className="px-6 py-4"><div className="flex items-center gap-3"><Skeleton className="w-8 h-8 rounded-full" /><Skeleton className="h-4 w-32" /></div></td>
+              <td className="px-6 py-4"><Skeleton className="h-4 w-24" /></td>
+              <td className="px-6 py-4"><Skeleton className="h-4 w-16" /></td>
+              <td className="px-6 py-4"><Skeleton className="h-4 w-20" /></td>
+              <td className="px-6 py-4"><Skeleton className="h-6 w-20 rounded-full" /></td>
+              <td className="px-6 py-4"><Skeleton className="h-8 w-8 ml-auto rounded-md" /></td>
+            </tr>
+          ))
+        ) : students.length === 0 ? (
+          <tr>
+            <td colSpan={6} className="px-6 py-12">
+              <EmptyState
+                icon={User}
+                title="No students found"
+                description="Try adjusting your search query or filters to find what you're looking for."
+              />
+            </td>
+          </tr>
+        ) : (
+          students.map((student) => (
+            <tr key={student.id} className="hover:bg-slate-50/50 transition-colors group">
+              <td className="px-6 py-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-sd-primary/10 flex items-center justify-center text-sd-primary font-bold text-xs shrink-0">
+                    {student.full_name.charAt(0)}
+                  </div>
+                  <span className="font-medium text-slate-900">{student.full_name}</span>
+                </div>
+              </td>
+              <td className="px-6 py-4 text-slate-600 font-medium">{student.nis}</td>
+              <td className="px-6 py-4 text-slate-600">{student.gender}</td>
+              <td className="px-6 py-4">
+                <span className="inline-flex items-center px-2 py-1 rounded bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200">
+                  {student.classrooms?.name || "Unassigned"}
+                </span>
+              </td>
+              <td className="px-6 py-4">
+                <StatusBadge status={student.status} />
+              </td>
+              <td className="px-6 py-4 text-right">
+                <ActionDropdown
+                  viewHref={`/students/${student.id}`}
+                  editHref={`/students/${student.id}/edit`}
+                  entityName="Student"
+                />
+              </td>
+            </tr>
+          ))
         )}
-      </Card>
+      </TableShell>
+
+      {!loading && (
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          totalCount={totalCount}
+          pageSize={pageSize}
+          onPageChange={setPage}
+        />
+      )}
     </div>
   );
 }

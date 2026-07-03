@@ -4,10 +4,10 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import AppLayout from "@/components/layout/app-layout";
 import { supabase } from "@/lib/supabase-client";
-import { ChevronLeft, Save, FileEdit, Loader2 } from "lucide-react";
+import { ChevronLeft, Save, File as FileEdit, Loader as Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FormField, FormInput, FormSelect } from "@/components/shared/form-fields";
 
 export default function EditAssessmentPage() {
   const router = useRouter();
@@ -139,61 +139,53 @@ export default function EditAssessmentPage() {
             </CardHeader>
             <CardContent className="p-6 space-y-4">
 
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700">Title <span className="text-red-500">*</span></label>
-                <Input required name="title" value={formData.title} onChange={handleChange} placeholder="e.g. Chapter 1 Quiz" className="bg-slate-50 focus-visible:ring-sd-primary" />
-              </div>
+              <FormField label="Title" required>
+                <FormInput required name="title" value={formData.title} onChange={handleChange} placeholder="e.g. Chapter 1 Quiz" />
+              </FormField>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Subject</label>
-                  <select required name="subject_id" value={formData.subject_id} onChange={handleChange} className="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700">
+                <FormField label="Subject">
+                  <FormSelect required name="subject_id" value={formData.subject_id} onChange={handleChange}>
                     <option value="">Select Subject</option>
                     {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-                  </select>
-                </div>
+                  </FormSelect>
+                </FormField>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Classroom</label>
-                  <select required name="classroom_id" value={formData.classroom_id} onChange={handleChange} className="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700">
+                <FormField label="Classroom">
+                  <FormSelect required name="classroom_id" value={formData.classroom_id} onChange={handleChange}>
                     <option value="">Select Classroom</option>
                     {classrooms.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  </select>
-                </div>
+                  </FormSelect>
+                </FormField>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Type <span className="text-red-500">*</span></label>
-                  <select required name="type" value={formData.type} onChange={handleChange} className="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700">
+                <FormField label="Type" required>
+                  <FormSelect required name="type" value={formData.type} onChange={handleChange}>
                     <option value="Assignment">Assignment</option>
                     <option value="Quiz">Quiz</option>
                     <option value="Daily Test">Daily Test</option>
                     <option value="Mid Semester">Mid Semester</option>
                     <option value="Final Semester">Final Semester</option>
                     <option value="Practice">Practice</option>
-                  </select>
-                </div>
+                  </FormSelect>
+                </FormField>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Date <span className="text-red-500">*</span></label>
-                  <Input type="date" required name="date" value={formData.date} onChange={handleChange} className="bg-slate-50 focus-visible:ring-sd-primary" />
-                </div>
+                <FormField label="Date" required>
+                  <FormInput type="date" required name="date" value={formData.date} onChange={handleChange} />
+                </FormField>
               </div>
 
               <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-100">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Weight (%)</label>
-                  <Input type="number" required name="weight" value={formData.weight} onChange={handleChange} className="bg-slate-50 focus-visible:ring-sd-primary" />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Max Score</label>
-                  <Input type="number" required name="max_score" value={formData.max_score} onChange={handleChange} className="bg-slate-50 focus-visible:ring-sd-primary" />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Passing Grade</label>
-                  <Input type="number" required name="passing_grade" value={formData.passing_grade} onChange={handleChange} className="bg-slate-50 focus-visible:ring-sd-primary" />
-                </div>
+                <FormField label="Weight (%)">
+                  <FormInput type="number" required name="weight" value={formData.weight} onChange={handleChange} />
+                </FormField>
+                <FormField label="Max Score">
+                  <FormInput type="number" required name="max_score" value={formData.max_score} onChange={handleChange} />
+                </FormField>
+                <FormField label="Passing Grade">
+                  <FormInput type="number" required name="passing_grade" value={formData.passing_grade} onChange={handleChange} />
+                </FormField>
               </div>
 
             </CardContent>

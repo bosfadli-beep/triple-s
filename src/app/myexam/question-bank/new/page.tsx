@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import AppLayout from "@/components/layout/app-layout";
 import { RoleGuard } from "@/components/auth/role-guard";
 import { supabase } from "@/lib/supabase-client";
-import { ChevronLeft, Save, Database, Loader2 } from "lucide-react";
+import { ChevronLeft, Save, Database, Loader as Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FormField, FormInput, FormSelect } from "@/components/shared/form-fields";
 
 export default function NewQuestionBankPage() {
   const router = useRouter();
@@ -104,36 +104,32 @@ export default function NewQuestionBankPage() {
               </CardHeader>
               <CardContent className="p-6 space-y-4">
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Title <span className="text-red-500">*</span></label>
-                  <Input required name="title" value={formData.title} onChange={handleChange} placeholder="e.g. Grade 5 Mathematics Final Exam Bank" className="bg-slate-50 focus-visible:ring-sd-primary" />
-                </div>
+                <FormField label="Title" required>
+                  <FormInput required name="title" value={formData.title} onChange={handleChange} placeholder="e.g. Grade 5 Mathematics Final Exam Bank" />
+                </FormField>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-700">Subject</label>
-                    <select required name="subject_id" value={formData.subject_id} onChange={handleChange} className="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700">
+                  <FormField label="Subject">
+                    <FormSelect required name="subject_id" value={formData.subject_id} onChange={handleChange}>
                       <option value="">Select Subject</option>
                       {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-                    </select>
-                  </div>
+                    </FormSelect>
+                  </FormField>
 
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-700">Level</label>
-                    <select required name="level_id" value={formData.level_id} onChange={handleChange} className="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700">
+                  <FormField label="Level">
+                    <FormSelect required name="level_id" value={formData.level_id} onChange={handleChange}>
                       <option value="">Select Level</option>
                       {levels.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
-                    </select>
-                  </div>
+                    </FormSelect>
+                  </FormField>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Status <span className="text-red-500">*</span></label>
-                  <select required name="status" value={formData.status} onChange={handleChange} className="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700">
+                <FormField label="Status" required>
+                  <FormSelect required name="status" value={formData.status} onChange={handleChange}>
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
-                  </select>
-                </div>
+                  </FormSelect>
+                </FormField>
               </CardContent>
             </Card>
 

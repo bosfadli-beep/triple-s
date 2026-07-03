@@ -4,10 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import AppLayout from "@/components/layout/app-layout";
 import { supabase } from "@/lib/supabase-client";
-import { ChevronLeft, Save, Megaphone, Loader2 } from "lucide-react";
+import { ChevronLeft, Save, Megaphone, Loader as Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FormField, FormInput, FormSelect, FormTextarea } from "@/components/shared/form-fields";
 
 export default function NewAnnouncementPage() {
   const router = useRouter();
@@ -84,41 +84,38 @@ export default function NewAnnouncementPage() {
             </CardHeader>
             <CardContent className="p-6 space-y-4">
 
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700">Title <span className="text-red-500">*</span></label>
-                <Input required name="title" value={formData.title} onChange={handleChange} placeholder="e.g. End of Semester Information" className="bg-slate-50 focus-visible:ring-sd-primary" />
-              </div>
+              <FormField label="Title" required>
+                <FormInput required name="title" value={formData.title} onChange={handleChange} placeholder="e.g. End of Semester Information" />
+              </FormField>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Target Audience <span className="text-red-500">*</span></label>
-                  <select required name="audience" value={formData.audience} onChange={handleChange} className="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700">
+                <FormField label="Target Audience" required>
+                  <FormSelect required name="audience" value={formData.audience} onChange={handleChange}>
                     <option value="All">Everyone (Teachers, Students, Parents)</option>
                     <option value="Teachers">Teachers Only</option>
                     <option value="Students">Students Only</option>
                     <option value="Parents">Parents Only</option>
-                  </select>
-                </div>
+                  </FormSelect>
+                </FormField>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Status</label>
-                  <select required name="status" value={formData.status} onChange={handleChange} className="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700">
+                <FormField label="Status">
+                  <FormSelect required name="status" value={formData.status} onChange={handleChange}>
                     <option value="Draft">Draft (Save for later)</option>
                     <option value="Published">Publish Immediately</option>
-                  </select>
-                </div>
+                  </FormSelect>
+                </FormField>
               </div>
 
-              <div className="space-y-2 pt-2">
-                <label className="text-sm font-medium text-slate-700">Content</label>
-                <textarea
-                  name="content"
-                  value={formData.content}
-                  onChange={handleChange}
-                  rows={6}
-                  placeholder="Write your announcement here..."
-                  className="w-full p-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary resize-y"
-                />
+              <div className="pt-2">
+                <FormField label="Content">
+                  <FormTextarea
+                    name="content"
+                    value={formData.content}
+                    onChange={handleChange}
+                    placeholder="Write your announcement here..."
+                    rows={6}
+                  />
+                </FormField>
               </div>
 
             </CardContent>
