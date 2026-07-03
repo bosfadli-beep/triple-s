@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase-client";
-import Link from "next/link";
-import { Search, Filter, ChevronLeft, ChevronRight, Eye, Edit, MoreHorizontal, User } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
+import { FilterToolbar } from "@/components/shared/filter-toolbar";
+import { EmptyState } from "@/components/shared/empty-state";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { ActionDropdown } from "@/components/shared/action-dropdown";
+import { ChevronLeft, ChevronRight, User } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type Classroom = {
@@ -82,7 +84,6 @@ export default function StudentsTable() {
         query = query.eq("status", selectedStatus);
       }
 
-      // Pagination
       const from = (page - 1) * pageSize;
       const to = from + pageSize - 1;
       query = query.range(from, to).order("full_name");
@@ -106,8 +107,8 @@ export default function StudentsTable() {
     };
   }, [searchQuery, selectedClassroom, selectedStatus, page]);
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
     setPage(1);
   };
 
@@ -123,76 +124,54 @@ export default function StudentsTable() {
 
   const totalPages = Math.ceil(totalCount / pageSize);
 
-  const getStatusColor = (status: string) => {
-    switch(status) {
-      case 'Active': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
-      case 'Inactive': return 'bg-slate-100 text-slate-700 border-slate-200';
-      case 'Graduated': return 'bg-blue-100 text-blue-700 border-blue-200';
-      case 'Transferred': return 'bg-amber-100 text-amber-700 border-amber-200';
-      default: return 'bg-slate-100 text-slate-700 border-slate-200';
-    }
-  };
+  const filters = (
+    <>
+      <div className="relative w-full md:w-48 shrink-0">
+        <select
+          className="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary focus:border-transparent appearance-none text-slate-700 font-medium"
+          value={selectedClassroom}
+          onChange={handleClassroomChange}
+        >
+          <option value="">All Classrooms</option>
+          {classrooms.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+      </div>
+
+      <div className="relative w-full md:w-48 shrink-0">
+        <select
+          className="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary focus:border-transparent appearance-none text-slate-700 font-medium"
+          value={selectedStatus}
+          onChange={handleStatusChange}
+        >
+          <option value="">All Statuses</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+          <option value="Graduated">Graduated</option>
+          <option value="Transferred">Transferred</option>
+        </select>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+      </div>
+    </>
+  );
 
   return (
     <div className="space-y-4">
-      {/* Filters Bar */}
-      <Card className="border-0 shadow-sm">
-        <CardContent className="p-4">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <Input
-                type="text"
-                placeholder="Search by name or NIS..."
-                className="pl-9 bg-slate-50 border-slate-200 focus-visible:ring-sd-primary h-10 w-full"
-                value={searchQuery}
-                onChange={handleSearchChange}
-              />
-            </div>
+      <FilterToolbar
+        searchPlaceholder="Search students by name or NIS..."
+        searchValue={searchQuery}
+        onSearchChange={handleSearchChange}
+        filters={filters}
+      />
 
-            <div className="flex gap-4 md:w-auto">
-              <div className="relative w-full md:w-48">
-                <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <select
-                  className="w-full h-10 pl-9 pr-8 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary focus:border-transparent appearance-none text-slate-700 font-medium"
-                  value={selectedClassroom}
-                  onChange={handleClassroomChange}
-                >
-                  <option value="">All Classrooms</option>
-                  {classrooms.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
-                </div>
-              </div>
-
-              <div className="relative w-full md:w-48">
-                <div className="absolute left-3 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-400" />
-                <select
-                  className="w-full h-10 pl-8 pr-8 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary focus:border-transparent appearance-none text-slate-700 font-medium"
-                  value={selectedStatus}
-                  onChange={handleStatusChange}
-                >
-                  <option value="">All Statuses</option>
-                  <option value="Active">Active</option>
-                  <option value="Inactive">Inactive</option>
-                  <option value="Graduated">Graduated</option>
-                  <option value="Transferred">Transferred</option>
-                </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
-                </div>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Main Table */}
       <Card className="border-0 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
@@ -220,12 +199,12 @@ export default function StudentsTable() {
                 ))
               ) : students.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
-                    <div className="flex flex-col items-center justify-center">
-                      <User className="w-12 h-12 text-slate-300 mb-3" />
-                      <p className="text-base font-medium text-slate-900">No students found</p>
-                      <p className="text-sm">Try adjusting your filters or search query.</p>
-                    </div>
+                  <td colSpan={6} className="px-6 py-12">
+                    <EmptyState
+                      icon={User}
+                      title="No students found"
+                      description="Try adjusting your search query or filters to find what you're looking for."
+                    />
                   </td>
                 </tr>
               ) : (
@@ -247,30 +226,14 @@ export default function StudentsTable() {
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusColor(student.status)}`}>
-                        {student.status}
-                      </span>
+                      <StatusBadge status={student.status} />
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Link
-                          href={`/students/${student.id}`}
-                          className="p-1.5 text-slate-400 hover:text-sd-primary hover:bg-sd-primary/10 rounded-md transition-colors"
-                          title="View Details"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Link>
-                        <Link
-                          href={`/students/${student.id}/edit`}
-                          className="p-1.5 text-slate-400 hover:text-sd-accent hover:bg-sd-accent/10 rounded-md transition-colors"
-                          title="Edit Student"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Link>
-                      </div>
-                      <div className="block group-hover:hidden">
-                        <MoreHorizontal className="w-5 h-5 text-slate-300 ml-auto" />
-                      </div>
+                      <ActionDropdown
+                        viewHref={`/students/${student.id}`}
+                        editHref={`/students/${student.id}/edit`}
+                        entityName="Student"
+                      />
                     </td>
                   </tr>
                 ))
