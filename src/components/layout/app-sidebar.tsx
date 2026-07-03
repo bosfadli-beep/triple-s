@@ -191,18 +191,22 @@ export default function AppSidebar() {
           )}
           <nav className="space-y-1">
             {[
-              { label: "Attendance", href: "#", icon: CalendarDays },
-              { label: "Assessment", href: "#", icon: FileEdit },
-              { label: "Finance", href: "#", icon: Wallet },
-              { label: "Reports", href: "#", icon: BarChart3 },
+              { label: "Attendance", href: "/academic/attendance", icon: CalendarDays },
+              { label: "Assessment", href: "/academic/assessments", icon: FileEdit },
+              { label: "Finance", href: "/finance", icon: Wallet },
+              { label: "Reports", href: "/reports", icon: BarChart3 },
             ].map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all group text-white/70 hover:bg-white/10 hover:text-white"
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all group ${
+                  pathname.startsWith(item.href) && item.href !== '#'
+                    ? "bg-white/15 text-white shadow-sm"
+                    : "text-white/70 hover:bg-white/10 hover:text-white"
+                }`}
                 title={isCollapsed ? item.label : undefined}
               >
-                <item.icon className="w-5 h-5 shrink-0 text-white/50 group-hover:text-white transition-colors" />
+                <item.icon className={`w-5 h-5 shrink-0 transition-colors ${pathname.startsWith(item.href) && item.href !== '#' ? "text-white" : "text-white/50 group-hover:text-white"}`} />
                 {!isCollapsed && <span className="font-medium text-sm">{item.label}</span>}
               </Link>
             ))}
@@ -215,10 +219,14 @@ export default function AppSidebar() {
         <div className="space-y-2">
           {!isCollapsed && (
             <Link
-              href="#"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all group text-white/70 hover:bg-white/10 hover:text-white w-full"
+              href="/settings"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all group w-full ${
+                pathname.startsWith("/settings")
+                  ? "bg-white/15 text-white shadow-sm"
+                  : "text-white/70 hover:bg-white/10 hover:text-white"
+              }`}
             >
-              <Settings className="w-5 h-5 shrink-0 text-white/50 group-hover:text-white" />
+              <Settings className={`w-5 h-5 shrink-0 transition-colors ${pathname.startsWith("/settings") ? "text-white" : "text-white/50 group-hover:text-white"}`} />
               <span className="font-medium text-sm">Settings</span>
             </Link>
           )}
