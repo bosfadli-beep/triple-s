@@ -12,40 +12,60 @@ interface RoleGuardProps {
 
 export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
   const router = useRouter();
-  const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
+  const [status, setStatus] = useState<"loading" | "authorized" | "unauthorized">("loading");
 
   useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) {
-          router.push("/");
-          return;
-        }
+    let active = true;
 
-        const { data: roleData } = await supabase
+    const evaluate = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!active) return;
+      if (!user) {
+        router.replace("/");
+        return;
+      }
+
+      try {
+        const { data: roleData, error } = await supabase
           .from("user_roles")
-          .select(`roles (role_name)`)
+          .select(`roles ( role_name )`)
           .eq("user_id", user.id)
           .single();
 
-        const userRole = (roleData as unknown as { roles: { role_name: string } })?.roles?.role_name;
-
-        if (userRole && allowedRoles.includes(userRole)) {
-          setIsAuthorized(true);
-        } else {
-          router.push("/forbidden");
+        if (!active) return;
+        if (error) {
+          // Fail closed: cannot determine role.
+          router.replace("/forbidden");
+          return;
         }
-      } catch (e) {
-        // Fallback simulation if table missing
-        console.error("RoleGuard error, allowing for demo:", e);
-        setIsAuthorized(true);
+
+        const userRole = (roleData as unknown as { roles: { role_name: string } })?.roles?.role_name;
+        if (userRole && allowedRoles.includes(userRole)) {
+          setStatus("authorized");
+        } else {
+          router.replace("/forbidden");
+        }
+      } catch {
+        if (!active) return;
+        router.replace("/forbidden");
       }
     };
-    checkAuth();
+
+    evaluate();
+
+    // Re-evaluate immediately when the auth state changes (login/logout/refresh).
+    const { data: sub } = supabase.auth.onAuthStateChange(() => {
+      if (active) setStatus("loading");
+      evaluate();
+    });
+
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
   }, [allowedRoles, router]);
 
-  if (isAuthorized === null) {
+  if (status !== "authorized") {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="w-8 h-8 animate-spin text-sd-primary" />
@@ -53,5 +73,5 @@ export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
     );
   }
 
-  return isAuthorized ? <>{children}</> : null;
+  return <>{children}</>;
 }

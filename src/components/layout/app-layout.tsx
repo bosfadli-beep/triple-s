@@ -1,9 +1,10 @@
 "use client";
 
 import AppSidebar from "./app-sidebar";
-import { Bell, Search, ChevronDown, Check, CheckCircle2 } from "lucide-react";
+import { Bell, Search, ChevronDown, Check, CircleCheck as CheckCircle2, LogOut } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useEffect, useState, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase-client";
 
 type Notification = {
@@ -22,6 +23,7 @@ export default function AppLayout({
   const [activeAy, setActiveAy] = useState("Loading...");
   const [activeSem, setActiveSem] = useState("Loading...");
   const [userName, setUserName] = useState("Admin User");
+  const router = useRouter();
 
   // Notification State
   const [showNotifications, setShowNotifications] = useState(false);
@@ -180,6 +182,16 @@ export default function AppLayout({
                 <span className="text-sm font-semibold text-slate-700 leading-tight">{userName}</span>
                 <span className="text-xs text-slate-500">Administrator</span>
               </div>
+              <button
+                onClick={async () => {
+                  await supabase.auth.signOut();
+                  router.push("/");
+                }}
+                className="ml-1 p-2 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                title="Sign out"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             </div>
           </div>
         </header>

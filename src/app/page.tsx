@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase-client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { School, Mail, Lock, ArrowRight, Loader2 } from "lucide-react";
+import { School, Mail, Lock, ArrowRight, Loader as Loader2 } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -32,6 +32,10 @@ export default function LoginPage() {
       return;
     }
 
+    // Wait for the session to be persisted to cookies before navigating,
+    // otherwise the middleware redirect can race the cookie write.
+    await supabase.auth.getSession();
+    router.refresh();
     router.push("/dashboard");
   };
 
