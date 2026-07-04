@@ -64,9 +64,20 @@ export const SIDEBAR_REGISTRY: NavigationItem[] = [
   {
     id: 'myexam',
     title: 'MyExam',
-    href: '/myexam',
     icon: 'BookOpenCheck',
     featureModule: FeatureModule.MYEXAM,
+    children: [
+      {
+        id: 'myexam-question-bank',
+        title: 'Question Bank',
+        href: '/myexam/question-bank',
+      },
+      {
+        id: 'myexam-scoring',
+        title: 'Auto Scoring',
+        href: '/myexam/scoring',
+      }
+    ]
   },
   {
     id: 'ai-center',
