@@ -1,0 +1,765 @@
+table_name,ordinal_position,column_name,data_type
+academic_settings,1,id,uuid
+academic_settings,2,active_academic_year_id,uuid
+academic_settings,3,active_semester_id,uuid
+academic_settings,4,default_kktp,numeric
+academic_settings,5,updated_at,timestamp with time zone
+academic_years,1,id,uuid
+academic_years,2,name,character varying
+academic_years,3,start_date,date
+academic_years,4,end_date,date
+academic_years,5,is_active,boolean
+academic_years,6,created_at,timestamp with time zone
+academic_years,7,updated_at,timestamp with time zone
+achievements,1,id,uuid
+achievements,2,student_id,uuid
+achievements,3,semester_id,uuid
+achievements,4,achievement_category,character varying
+achievements,5,achievement_level,character varying
+achievements,6,title,character varying
+achievements,7,organizer,character varying
+achievements,8,achievement_date,date
+achievements,9,certificate_url,text
+achievements,10,notes,text
+achievements,11,created_at,timestamp with time zone
+admission_applicants,1,id,uuid
+admission_applicants,2,registration_number,character varying
+admission_applicants,3,wave_id,uuid
+admission_applicants,4,full_name,character varying
+admission_applicants,5,gender,character varying
+admission_applicants,6,birth_place,character varying
+admission_applicants,7,birth_date,date
+admission_applicants,8,address,text
+admission_applicants,9,parent_name,character varying
+admission_applicants,10,parent_phone,character varying
+admission_applicants,11,parent_email,character varying
+admission_applicants,12,registration_source,character varying
+admission_applicants,13,status,character varying
+admission_applicants,14,notes,text
+admission_applicants,15,created_at,timestamp with time zone
+admission_applicants,16,updated_at,timestamp with time zone
+admission_checklists,1,id,uuid
+admission_checklists,2,applicant_id,uuid
+admission_checklists,3,checklist_name,character varying
+admission_checklists,4,is_completed,boolean
+admission_checklists,5,completed_at,timestamp with time zone
+admission_documents,1,id,uuid
+admission_documents,2,applicant_id,uuid
+admission_documents,3,document_type,character varying
+admission_documents,4,file_name,character varying
+admission_documents,5,file_url,text
+admission_documents,6,uploaded_at,timestamp with time zone
+admission_status_logs,1,id,uuid
+admission_status_logs,2,applicant_id,uuid
+admission_status_logs,3,old_status,character varying
+admission_status_logs,4,new_status,character varying
+admission_status_logs,5,changed_by,uuid
+admission_status_logs,6,changed_at,timestamp with time zone
+admission_status_logs,7,notes,text
+admission_waves,1,id,uuid
+admission_waves,2,academic_year_id,uuid
+admission_waves,3,wave_name,character varying
+admission_waves,4,start_date,date
+admission_waves,5,end_date,date
+admission_waves,6,is_active,boolean
+admission_waves,7,created_at,timestamp with time zone
+admissions,1,id,uuid
+admissions,2,applicant_id,uuid
+admissions,3,student_id,uuid
+admissions,4,admission_date,date
+admissions,5,generated_nis,character varying
+admissions,6,notes,text
+admissions,7,created_at,timestamp with time zone
+ai_generated_results,1,id,uuid
+ai_generated_results,2,job_id,uuid
+ai_generated_results,3,result_type,character varying
+ai_generated_results,4,reference_id,uuid
+ai_generated_results,5,generated_content,text
+ai_generated_results,6,edited_content,text
+ai_generated_results,7,approved_by,uuid
+ai_generated_results,8,approved_at,timestamp with time zone
+ai_generated_results,9,created_at,timestamp with time zone
+ai_jobs,1,id,uuid
+ai_jobs,2,job_type,character varying
+ai_jobs,3,reference_id,uuid
+ai_jobs,4,status,character varying
+ai_jobs,5,requested_by,uuid
+ai_jobs,6,started_at,timestamp with time zone
+ai_jobs,7,completed_at,timestamp with time zone
+ai_jobs,8,created_at,timestamp with time zone
+ai_prompts,1,id,uuid
+ai_prompts,2,prompt_code,character varying
+ai_prompts,3,prompt_name,character varying
+ai_prompts,4,prompt_template,text
+ai_prompts,5,is_active,boolean
+ai_prompts,6,created_at,timestamp with time zone
+ai_providers,1,id,uuid
+ai_providers,2,provider_code,character varying
+ai_providers,3,provider_name,character varying
+ai_providers,4,is_active,boolean
+ai_providers,5,created_at,timestamp with time zone
+ai_review_results,1,id,uuid
+ai_review_results,2,answer_id,uuid
+ai_review_results,3,ai_score,numeric
+ai_review_results,4,ai_feedback,text
+ai_review_results,5,created_at,timestamp with time zone
+assessment_scores,1,id,uuid
+assessment_scores,2,assessment_id,uuid
+assessment_scores,3,student_id,uuid
+assessment_scores,4,score,numeric
+assessment_scores,5,teacher_notes,text
+assessment_scores,6,created_at,timestamp with time zone
+assessment_scores,7,updated_at,timestamp with time zone
+assessment_types,1,id,uuid
+assessment_types,2,name,character varying
+assessment_types,3,is_active,boolean
+assessments,1,id,uuid
+assessments,2,teacher_assignment_id,uuid
+assessments,3,assessment_type_id,uuid
+assessments,4,semester_id,uuid
+assessments,5,title,character varying
+assessments,6,topic,character varying
+assessments,7,assessment_date,date
+assessments,8,max_score,numeric
+assessments,9,source_type,character varying
+assessments,10,created_at,timestamp with time zone
+attendances,1,id,uuid
+attendances,2,student_id,uuid
+attendances,3,academic_year_id,uuid
+attendances,4,semester_id,uuid
+attendances,5,attendance_date,date
+attendances,6,status,character varying
+attendances,7,notes,text
+attendances,8,recorded_by,uuid
+attendances,9,created_at,timestamp with time zone
+audit_logs,1,id,uuid
+audit_logs,2,profile_id,uuid
+audit_logs,3,module_name,character varying
+audit_logs,4,entity_name,character varying
+audit_logs,5,entity_id,uuid
+audit_logs,6,action,character varying
+audit_logs,7,old_data,jsonb
+audit_logs,8,new_data,jsonb
+audit_logs,9,ip_address,character varying
+audit_logs,10,user_agent,text
+audit_logs,11,created_at,timestamp with time zone
+billing_types,1,id,uuid
+billing_types,2,name,character varying
+billing_types,3,description,text
+billing_types,4,allow_installment,boolean
+billing_types,5,report_blocking,boolean
+billing_types,6,is_active,boolean
+billing_types,7,created_at,timestamp with time zone
+billings,1,id,uuid
+billings,2,billing_type_id,uuid
+billings,3,academic_year_id,uuid
+billings,4,title,character varying
+billings,5,amount,numeric
+billings,6,due_date,date
+billings,7,notes,text
+billings,8,created_at,timestamp with time zone
+calendar_events,1,id,uuid
+calendar_events,2,title,character varying
+calendar_events,3,description,text
+calendar_events,4,start_date,date
+calendar_events,5,end_date,date
+calendar_events,6,created_by,uuid
+calendar_events,7,created_at,timestamp with time zone
+classrooms,1,id,uuid
+classrooms,2,academic_year_id,uuid
+classrooms,3,level_id,uuid
+classrooms,4,homeroom_teacher_id,uuid
+classrooms,5,name,character varying
+classrooms,6,class_order,integer
+classrooms,7,capacity,integer
+classrooms,8,is_active,boolean
+classrooms,9,created_at,timestamp with time zone
+classrooms,10,updated_at,timestamp with time zone
+counseling_records,1,id,uuid
+counseling_records,2,student_id,uuid
+counseling_records,3,teacher_id,uuid
+counseling_records,4,semester_id,uuid
+counseling_records,5,title,character varying
+counseling_records,6,description,text
+counseling_records,7,follow_up_required,boolean
+counseling_records,8,follow_up_notes,text
+counseling_records,9,counseling_date,date
+counseling_records,10,created_at,timestamp with time zone
+document_attachments,1,id,uuid
+document_attachments,2,document_id,uuid
+document_attachments,3,file_name,character varying
+document_attachments,4,file_url,text
+document_attachments,5,uploaded_at,timestamp with time zone
+document_dispositions,1,id,uuid
+document_dispositions,2,document_id,uuid
+document_dispositions,3,from_profile_id,uuid
+document_dispositions,4,to_profile_id,uuid
+document_dispositions,5,notes,text
+document_dispositions,6,disposition_date,timestamp with time zone
+document_number_sequences,1,id,uuid
+document_number_sequences,2,current_number,integer
+document_number_sequences,3,updated_at,timestamp with time zone
+document_signatures,1,id,uuid
+document_signatures,2,profile_id,uuid
+document_signatures,3,signature_image_url,text
+document_signatures,4,is_active,boolean
+document_signatures,5,created_at,timestamp with time zone
+document_status_logs,1,id,uuid
+document_status_logs,2,document_id,uuid
+document_status_logs,3,old_status,character varying
+document_status_logs,4,new_status,character varying
+document_status_logs,5,changed_by,uuid
+document_status_logs,6,changed_at,timestamp with time zone
+document_templates,1,id,uuid
+document_templates,2,document_type_id,uuid
+document_templates,3,template_name,character varying
+document_templates,4,template_content,text
+document_templates,5,created_at,timestamp with time zone
+document_types,1,id,uuid
+document_types,2,code,character varying
+document_types,3,name,character varying
+document_types,4,description,text
+document_types,5,is_active,boolean
+document_types,6,created_at,timestamp with time zone
+documents,1,id,uuid
+documents,2,document_type_id,uuid
+documents,3,document_number,character varying
+documents,4,title,character varying
+documents,5,document_date,date
+documents,6,sender_name,character varying
+documents,7,source_document_number,character varying
+documents,8,received_date,date
+documents,9,destination_name,character varying
+documents,10,content,text
+documents,11,status,character varying
+documents,12,created_by,uuid
+documents,13,approved_by,uuid
+documents,14,approved_at,timestamp with time zone
+documents,15,created_at,timestamp with time zone
+documents,16,updated_at,timestamp with time zone
+essay_rubric_items,1,id,uuid
+essay_rubric_items,2,rubric_id,uuid
+essay_rubric_items,3,criteria_name,character varying
+essay_rubric_items,4,weight,numeric
+essay_rubric_items,5,max_score,numeric
+essay_rubrics,1,id,uuid
+essay_rubrics,2,question_id,uuid
+essay_rubrics,3,rubric_name,character varying
+essay_rubrics,4,created_at,timestamp with time zone
+exam_answers,1,id,uuid
+exam_answers,2,attempt_id,uuid
+exam_answers,3,question_id,uuid
+exam_answers,4,selected_option_id,uuid
+exam_answers,5,answer_text,text
+exam_answers,6,is_correct,boolean
+exam_answers,7,score,numeric
+exam_answers,8,teacher_score,numeric
+exam_answers,9,ai_score,numeric
+exam_answers,10,teacher_feedback,text
+exam_answers,11,created_at,timestamp with time zone
+exam_assessment_syncs,1,id,uuid
+exam_assessment_syncs,2,exam_package_id,uuid
+exam_assessment_syncs,3,assessment_id,uuid
+exam_assessment_syncs,4,synced_at,timestamp with time zone
+exam_assessment_syncs,5,synced_by,uuid
+exam_attempts,1,id,uuid
+exam_attempts,2,exam_session_id,uuid
+exam_attempts,3,student_id,uuid
+exam_attempts,4,started_at,timestamp with time zone
+exam_attempts,5,submitted_at,timestamp with time zone
+exam_attempts,6,auto_submitted,boolean
+exam_attempts,7,score,numeric
+exam_attempts,8,status,character varying
+exam_attempts,9,created_at,timestamp with time zone
+exam_audit_logs,1,id,uuid
+exam_audit_logs,2,exam_package_id,uuid
+exam_audit_logs,3,profile_id,uuid
+exam_audit_logs,4,action,character varying
+exam_audit_logs,5,details,text
+exam_audit_logs,6,created_at,timestamp with time zone
+exam_package_questions,1,id,uuid
+exam_package_questions,2,exam_package_id,uuid
+exam_package_questions,3,question_id,uuid
+exam_package_questions,4,question_order,integer
+exam_package_questions,5,points,numeric
+exam_packages,1,id,uuid
+exam_packages,2,assessment_id,uuid
+exam_packages,3,created_by_teacher_id,uuid
+exam_packages,4,title,character varying
+exam_packages,5,description,text
+exam_packages,6,duration_minutes,integer
+exam_packages,7,randomize_questions,boolean
+exam_packages,8,randomize_options,boolean
+exam_packages,9,show_result_after_submit,boolean
+exam_packages,10,status,character varying
+exam_packages,11,created_at,timestamp with time zone
+exam_packages,12,updated_at,timestamp with time zone
+exam_publishes,1,id,uuid
+exam_publishes,2,exam_package_id,uuid
+exam_publishes,3,published_by,uuid
+exam_publishes,4,published_at,timestamp with time zone
+exam_publishes,5,allow_student_view,boolean
+exam_publishes,6,allow_parent_view,boolean
+exam_session_students,1,id,uuid
+exam_session_students,2,exam_session_id,uuid
+exam_session_students,3,student_id,uuid
+exam_session_students,4,created_at,timestamp with time zone
+exam_sessions,1,id,uuid
+exam_sessions,2,exam_package_id,uuid
+exam_sessions,3,session_name,character varying
+exam_sessions,4,session_type,character varying
+exam_sessions,5,start_at,timestamp with time zone
+exam_sessions,6,end_at,timestamp with time zone
+exam_sessions,7,is_active,boolean
+exam_sessions,8,created_at,timestamp with time zone
+extracurricular_coaches,1,id,uuid
+extracurricular_coaches,2,extracurricular_id,uuid
+extracurricular_coaches,3,teacher_id,uuid
+extracurricular_coaches,4,created_at,timestamp with time zone
+extracurricular_scores,1,id,uuid
+extracurricular_scores,2,student_id,uuid
+extracurricular_scores,3,extracurricular_id,uuid
+extracurricular_scores,4,semester_id,uuid
+extracurricular_scores,5,score,numeric
+extracurricular_scores,6,predicate,character varying
+extracurricular_scores,7,description,text
+extracurricular_scores,8,created_by,uuid
+extracurricular_scores,9,created_at,timestamp with time zone
+extracurriculars,1,id,uuid
+extracurriculars,2,academic_year_id,uuid
+extracurriculars,3,name,character varying
+extracurriculars,4,description,text
+extracurriculars,5,is_active,boolean
+extracurriculars,6,created_at,timestamp with time zone
+feature_categories,1,id,uuid
+feature_categories,2,code,character varying
+feature_categories,3,name,character varying
+feature_categories,4,created_at,timestamp with time zone
+feature_settings,1,id,uuid
+feature_settings,2,feature_code,character varying
+feature_settings,3,feature_name,character varying
+feature_settings,4,is_enabled,boolean
+feature_settings,5,description,text
+feature_settings,6,updated_at,timestamp with time zone
+feature_toggles,1,id,uuid
+feature_toggles,2,category_id,uuid
+feature_toggles,3,feature_code,character varying
+feature_toggles,4,feature_name,character varying
+feature_toggles,5,description,text
+feature_toggles,6,is_enabled,boolean
+feature_toggles,7,created_at,timestamp with time zone
+feature_toggles,8,updated_at,timestamp with time zone
+final_scores,1,id,uuid
+final_scores,2,student_id,uuid
+final_scores,3,subject_id,uuid
+final_scores,4,semester_id,uuid
+final_scores,5,final_score,numeric
+final_scores,6,predicate,character varying
+final_scores,7,is_remedial_applied,boolean
+final_scores,8,created_at,timestamp with time zone
+finance_settings,1,id,uuid
+finance_settings,2,auto_hide_report_if_blocked,boolean
+finance_settings,3,created_at,timestamp with time zone
+finance_system_settings,1,id,uuid
+finance_system_settings,2,auto_hide_report_if_blocked,boolean
+finance_system_settings,3,auto_generate_receipt_number,boolean
+finance_system_settings,4,updated_at,timestamp with time zone
+grading_scheme_items,1,id,uuid
+grading_scheme_items,2,grading_scheme_id,uuid
+grading_scheme_items,3,assessment_type_id,uuid
+grading_scheme_items,4,weight_percentage,numeric
+grading_schemes,1,id,uuid
+grading_schemes,2,teacher_assignment_id,uuid
+grading_schemes,3,created_at,timestamp with time zone
+graduation_decisions,1,id,uuid
+graduation_decisions,2,student_id,uuid
+graduation_decisions,3,semester_id,uuid
+graduation_decisions,4,decision,character varying
+graduation_decisions,5,graduation_date,date
+graduation_decisions,6,notes,text
+graduation_decisions,7,created_at,timestamp with time zone
+health_records,1,id,uuid
+health_records,2,student_id,uuid
+health_records,3,semester_id,uuid
+health_records,4,record_date,date
+health_records,5,title,character varying
+health_records,6,description,text
+health_records,7,created_by,uuid
+health_records,8,created_at,timestamp with time zone
+kktp_settings,1,id,uuid
+kktp_settings,2,subject_id,uuid
+kktp_settings,3,classroom_id,uuid
+kktp_settings,4,academic_year_id,uuid
+kktp_settings,5,minimum_score,numeric
+levels,1,id,uuid
+levels,2,name,character varying
+levels,3,sort_order,integer
+levels,4,created_at,timestamp with time zone
+levels,5,updated_at,timestamp with time zone
+myexam_settings,1,id,uuid
+myexam_settings,2,default_random_questions,boolean
+myexam_settings,3,default_random_options,boolean
+myexam_settings,4,default_auto_submit,boolean
+myexam_settings,5,updated_at,timestamp with time zone
+notification_channels,1,id,uuid
+notification_channels,2,code,character varying
+notification_channels,3,name,character varying
+notification_channels,4,is_enabled,boolean
+notification_channels,5,created_at,timestamp with time zone
+notification_queue,1,id,uuid
+notification_queue,2,notification_id,uuid
+notification_queue,3,profile_id,uuid
+notification_queue,4,channel_code,character varying
+notification_queue,5,destination,character varying
+notification_queue,6,subject,character varying
+notification_queue,7,message,text
+notification_queue,8,status,character varying
+notification_queue,9,attempts,integer
+notification_queue,10,last_attempt_at,timestamp with time zone
+notification_queue,11,sent_at,timestamp with time zone
+notification_queue,12,created_at,timestamp with time zone
+notification_recipients,1,id,uuid
+notification_recipients,2,notification_id,uuid
+notification_recipients,3,profile_id,uuid
+notification_recipients,4,is_read,boolean
+notification_recipients,5,read_at,timestamp with time zone
+notification_recipients,6,created_at,timestamp with time zone
+notification_templates,1,id,uuid
+notification_templates,2,template_code,character varying
+notification_templates,3,template_name,character varying
+notification_templates,4,subject,character varying
+notification_templates,5,content,text
+notification_templates,6,created_at,timestamp with time zone
+notifications,1,id,uuid
+notifications,2,title,character varying
+notifications,3,message,text
+notifications,4,category,character varying
+notifications,5,created_by,uuid
+notifications,6,created_at,timestamp with time zone
+numbering_settings,1,id,uuid
+numbering_settings,2,nis_format,character varying
+numbering_settings,3,document_number_format,character varying
+numbering_settings,4,updated_at,timestamp with time zone
+parent_accounts,1,id,uuid
+parent_accounts,2,profile_id,uuid
+parent_accounts,3,full_name,character varying
+parent_accounts,4,phone,character varying
+parent_accounts,5,email,character varying
+parent_accounts,6,created_at,timestamp with time zone
+parent_student_links,1,id,uuid
+parent_student_links,2,parent_account_id,uuid
+parent_student_links,3,student_id,uuid
+parent_student_links,4,relationship,character varying
+parent_student_links,5,is_primary_contact,boolean
+parent_student_links,6,created_at,timestamp with time zone
+payment_transactions,1,id,uuid
+payment_transactions,2,student_billing_id,uuid
+payment_transactions,3,receipt_number,character varying
+payment_transactions,4,payment_date,date
+payment_transactions,5,amount,numeric
+payment_transactions,6,payment_method,character varying
+payment_transactions,7,transfer_proof_url,text
+payment_transactions,8,notes,text
+payment_transactions,9,verified,boolean
+payment_transactions,10,verified_by,uuid
+payment_transactions,11,verified_at,timestamp with time zone
+payment_transactions,12,created_at,timestamp with time zone
+positions,1,id,uuid
+positions,2,name,character varying
+positions,3,description,text
+positions,4,created_at,timestamp with time zone
+profiles,1,id,uuid
+profiles,2,login_identifier,character varying
+profiles,3,full_name,character varying
+profiles,4,photo_url,text
+profiles,5,is_active,boolean
+profiles,6,created_at,timestamp with time zone
+profiles,7,updated_at,timestamp with time zone
+promotion_decisions,1,id,uuid
+promotion_decisions,2,student_id,uuid
+promotion_decisions,3,semester_id,uuid
+promotion_decisions,4,homeroom_teacher_id,uuid
+promotion_decisions,5,decision,character varying
+promotion_decisions,6,notes,text
+promotion_decisions,7,created_at,timestamp with time zone
+question_banks,1,id,uuid
+question_banks,2,created_by_teacher_id,uuid
+question_banks,3,subject_id,uuid
+question_banks,4,title,character varying
+question_banks,5,question_type,character varying
+question_banks,6,grade_level,integer
+question_banks,7,topic,character varying
+question_banks,8,difficulty,character varying
+question_banks,9,question_text,text
+question_banks,10,explanation,text
+question_banks,11,source_type,character varying
+question_banks,12,status,character varying
+question_banks,13,usage_count,integer
+question_banks,14,is_deleted,boolean
+question_banks,15,created_at,timestamp with time zone
+question_banks,16,updated_at,timestamp with time zone
+question_keywords,1,id,uuid
+question_keywords,2,question_id,uuid
+question_keywords,3,keyword,character varying
+question_media,1,id,uuid
+question_media,2,question_id,uuid
+question_media,3,media_type,character varying
+question_media,4,file_url,text
+question_media,5,created_at,timestamp with time zone
+question_options,1,id,uuid
+question_options,2,question_id,uuid
+question_options,3,option_label,character varying
+question_options,4,option_text,text
+question_options,5,is_correct,boolean
+readiness_academics,1,id,uuid
+readiness_academics,2,assessment_id,uuid
+readiness_academics,3,reading_score,numeric
+readiness_academics,4,writing_score,numeric
+readiness_academics,5,numeracy_score,numeric
+readiness_academics,6,notes,text
+readiness_assessments,1,id,uuid
+readiness_assessments,2,applicant_id,uuid
+readiness_assessments,3,assessor_id,uuid
+readiness_assessments,4,overall_recommendation,character varying
+readiness_assessments,5,notes,text
+readiness_assessments,6,created_at,timestamp with time zone
+readiness_interviews,1,id,uuid
+readiness_interviews,2,assessment_id,uuid
+readiness_interviews,3,parent_interview_notes,text
+readiness_interviews,4,recommendation,text
+readiness_observations,1,id,uuid
+readiness_observations,2,assessment_id,uuid
+readiness_observations,3,communication_score,numeric
+readiness_observations,4,motoric_score,numeric
+readiness_observations,5,independence_score,numeric
+readiness_observations,6,social_score,numeric
+readiness_observations,7,notes,text
+reading_assessments,1,id,uuid
+reading_assessments,2,attempt_id,uuid
+reading_assessments,3,words_per_minute,numeric
+reading_assessments,4,accuracy_percentage,numeric
+reading_assessments,5,teacher_notes,text
+reading_assessments,6,final_score,numeric
+reading_assessments,7,created_at,timestamp with time zone
+remedials,1,id,uuid
+remedials,2,student_id,uuid
+remedials,3,assessment_id,uuid
+remedials,4,original_score,numeric
+remedials,5,final_score,numeric
+remedials,6,remedial_method,character varying
+remedials,7,remedial_date,date
+remedials,8,completed,boolean
+remedials,9,notes,text
+remedials,10,created_at,timestamp with time zone
+report_comments,1,id,uuid
+report_comments,2,report_id,uuid
+report_comments,3,general_comment,text
+report_comments,4,generated_by_ai,boolean
+report_comments,5,generated_at,timestamp with time zone
+report_comments,6,generated_by,uuid
+report_exports,1,id,uuid
+report_exports,2,report_id,uuid
+report_exports,3,export_type,character varying
+report_exports,4,exported_by,uuid
+report_exports,5,exported_at,timestamp with time zone
+report_signatures,1,id,uuid
+report_signatures,2,report_id,uuid
+report_signatures,3,teacher_id,uuid
+report_signatures,4,principal_id,uuid
+report_signatures,5,teacher_name_snapshot,character varying
+report_signatures,6,principal_name_snapshot,character varying
+report_signatures,7,teacher_nik_snapshot,character varying
+report_signatures,8,principal_nik_snapshot,character varying
+report_subjects,1,id,uuid
+report_subjects,2,report_id,uuid
+report_subjects,3,subject_id,uuid
+report_subjects,4,subject_name_snapshot,character varying
+report_subjects,5,final_score,numeric
+report_subjects,6,predicate,character varying
+report_subjects,7,description,text
+report_template_items,1,id,uuid
+report_template_items,2,report_template_id,uuid
+report_template_items,3,feature_key,character varying
+report_template_items,4,is_enabled,boolean
+report_template_items,5,sort_order,integer
+report_templates,1,id,uuid
+report_templates,2,name,character varying
+report_templates,3,description,text
+report_templates,4,is_active,boolean
+report_templates,5,created_at,timestamp with time zone
+report_templates,6,template_type,character varying
+report_templates,7,template_content,text
+report_templates,8,supports_pdf,boolean
+report_templates,9,supports_word,boolean
+reports,1,id,uuid
+reports,2,student_id,uuid
+reports,3,semester_id,uuid
+reports,4,report_template_id,uuid
+reports,5,homeroom_teacher_id,uuid
+reports,6,status,character varying
+reports,7,visibility,character varying
+reports,8,published_at,timestamp with time zone
+reports,9,locked_at,timestamp with time zone
+reports,10,published_by,uuid
+reports,11,locked_by,uuid
+reports,12,created_at,timestamp with time zone
+reports,13,updated_at,timestamp with time zone
+roles,1,id,uuid
+roles,2,role_name,character varying
+roles,3,description,text
+roles,4,created_at,timestamp with time zone
+school_calendar,1,id,uuid
+school_calendar,2,calendar_date,date
+school_calendar,3,calendar_type,character varying
+school_calendar,4,description,text
+school_calendar,5,created_at,timestamp with time zone
+school_profiles,1,id,uuid
+school_profiles,2,school_name,character varying
+school_profiles,3,school_code,character varying
+school_profiles,4,address,text
+school_profiles,5,phone,character varying
+school_profiles,6,email,character varying
+school_profiles,7,website,character varying
+school_profiles,8,logo_url,text
+school_profiles,9,principal_name,character varying
+school_profiles,10,updated_at,timestamp with time zone
+schools,1,id,uuid
+schools,2,name,character varying
+schools,3,code,character varying
+schools,4,address,text
+schools,5,phone,character varying
+schools,6,email,character varying
+schools,7,website,character varying
+schools,8,logo_url,text
+schools,9,created_at,timestamp with time zone
+schools,10,updated_at,timestamp with time zone
+semesters,1,id,uuid
+semesters,2,academic_year_id,uuid
+semesters,3,name,character varying
+semesters,4,start_date,date
+semesters,5,end_date,date
+semesters,6,is_active,boolean
+semesters,7,created_at,timestamp with time zone
+semesters,8,updated_at,timestamp with time zone
+student_accounts,1,id,uuid
+student_accounts,2,student_id,uuid
+student_accounts,3,profile_id,uuid
+student_accounts,4,created_at,timestamp with time zone
+student_billings,1,id,uuid
+student_billings,2,student_id,uuid
+student_billings,3,billing_id,uuid
+student_billings,4,total_amount,numeric
+student_billings,5,paid_amount,numeric
+student_billings,6,remaining_amount,numeric
+student_billings,7,status,character varying
+student_billings,8,created_at,timestamp with time zone
+student_classrooms,1,id,uuid
+student_classrooms,2,student_id,uuid
+student_classrooms,3,classroom_id,uuid
+student_classrooms,4,academic_year_id,uuid
+student_classrooms,5,attendance_number,integer
+student_classrooms,6,is_active,boolean
+student_classrooms,7,created_at,timestamp with time zone
+student_extracurriculars,1,id,uuid
+student_extracurriculars,2,student_id,uuid
+student_extracurriculars,3,extracurricular_id,uuid
+student_extracurriculars,4,semester_id,uuid
+student_extracurriculars,5,join_date,date
+student_extracurriculars,6,is_active,boolean
+student_guardians,1,id,uuid
+student_guardians,2,student_id,uuid
+student_guardians,3,guardian_type,character varying
+student_guardians,4,full_name,character varying
+student_guardians,5,phone,character varying
+student_guardians,6,email,character varying
+student_guardians,7,occupation,character varying
+student_guardians,8,is_primary_guardian,boolean
+student_guardians,9,created_at,timestamp with time zone
+student_observations,1,id,uuid
+student_observations,2,student_id,uuid
+student_observations,3,teacher_id,uuid
+student_observations,4,semester_id,uuid
+student_observations,5,observation_type,character varying
+student_observations,6,title,character varying
+student_observations,7,description,text
+student_observations,8,observation_date,date
+student_observations,9,created_at,timestamp with time zone
+student_summaries,1,id,uuid
+student_summaries,2,student_id,uuid
+student_summaries,3,semester_id,uuid
+student_summaries,4,ai_summary,text
+student_summaries,5,summary_version,character varying
+student_summaries,6,generated_at,timestamp with time zone
+student_timelines,1,id,uuid
+student_timelines,2,student_id,uuid
+student_timelines,3,source_module,character varying
+student_timelines,4,source_record_id,uuid
+student_timelines,5,event_type,character varying
+student_timelines,6,title,character varying
+student_timelines,7,description,text
+student_timelines,8,event_date,date
+student_timelines,9,is_auto_generated,boolean
+student_timelines,10,created_at,timestamp with time zone
+students,1,id,uuid
+students,2,nis,character varying
+students,3,nisn,character varying
+students,4,full_name,character varying
+students,5,gender,character varying
+students,6,birth_place,character varying
+students,7,birth_date,date
+students,8,religion,character varying
+students,9,address,text
+students,10,photo_url,text
+students,11,entry_date,date
+students,12,entry_academic_year_id,uuid
+students,13,status,character varying
+students,14,student_status_date,date
+students,15,exit_date,date
+students,16,current_classroom_id,uuid
+students,17,created_at,timestamp with time zone
+students,18,updated_at,timestamp with time zone
+subjects,1,id,uuid
+subjects,2,code,character varying
+subjects,3,name,character varying
+subjects,4,is_active,boolean
+subjects,5,created_at,timestamp with time zone
+system_settings,1,id,uuid
+system_settings,2,setting_key,character varying
+system_settings,3,setting_value,text
+system_settings,4,description,text
+system_settings,5,updated_by,uuid
+system_settings,6,updated_at,timestamp with time zone
+teacher_assignments,1,id,uuid
+teacher_assignments,2,teacher_id,uuid
+teacher_assignments,3,classroom_id,uuid
+teacher_assignments,4,subject_id,uuid
+teacher_assignments,5,academic_year_id,uuid
+teacher_assignments,6,semester_id,uuid
+teacher_assignments,7,created_at,timestamp with time zone
+teacher_positions,1,id,uuid
+teacher_positions,2,teacher_id,uuid
+teacher_positions,3,position_id,uuid
+teacher_positions,4,start_date,date
+teacher_positions,5,end_date,date
+teacher_positions,6,created_at,timestamp with time zone
+teachers,1,id,uuid
+teachers,2,profile_id,uuid
+teachers,3,nik,character varying
+teachers,4,full_name,character varying
+teachers,5,gender,character varying
+teachers,6,birth_place,character varying
+teachers,7,birth_date,date
+teachers,8,phone,character varying
+teachers,9,email,character varying
+teachers,10,address,text
+teachers,11,nuptk,character varying
+teachers,12,signature_url,text
+teachers,13,employment_status,character varying
+teachers,14,join_date,date
+teachers,15,is_active,boolean
+teachers,16,created_at,timestamp with time zone
+teachers,17,updated_at,timestamp with time zone
+user_roles,1,id,uuid
+user_roles,2,user_id,uuid
+user_roles,3,role_id,uuid
+user_roles,4,created_at,timestamp with time zone
