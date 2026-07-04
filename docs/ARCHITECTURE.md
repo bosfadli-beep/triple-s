@@ -1,37 +1,101 @@
-Authentication
+# Administration Module
 
-↓
+## Purpose
 
-RoleGuard
+The Administration Module supports all activities performed by the School Administration Office (Tata Usaha).
 
-↓
+This module manages school documents, administrative records, inventory, and official correspondence.
 
-Dashboard
+---
 
-↓
+# Owner
 
-Academic
+School Administration Office (TU)
 
-↓
+---
 
-Assessment
+# Modules
 
-↓
+## Student Administration
 
-Gradebook
+- Student Documents
+- Student Status
+- Transfer Letters
+- Graduation Documents
 
-↓
+---
 
-Report Card
+## Teacher Administration
 
-↓
+- Teacher Files
+- Employment Documents
+- Contracts
+- NUPTK Records
 
-Parent Portal
+---
 
-↓
+## Letters
 
-Finance
+- Certificate of Enrollment
+- Transfer Letter
+- Graduation Letter
+- Employment Letter
+- Assignment Letter
 
-↓
+---
 
-AI Center
+## Archives
+
+- Student Archive
+
+- Teacher Archive
+
+- School Archive
+
+---
+
+## Inventory
+
+- Furniture
+
+- Electronics
+
+- Learning Equipment
+
+---
+
+## Assets
+
+- Buildings
+
+- Rooms
+
+- School Property
+
+---
+
+## Print Center
+
+Generate printable documents.
+
+Examples:
+
+- Letters
+
+- Certificates
+
+- Labels
+
+- QR Cards
+
+---
+
+# Future AI
+
+Generate letters automatically.
+
+Summarize archives.
+
+OCR document scanning.
+
+Duplicate detection.
