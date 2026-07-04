@@ -1,0 +1,10 @@
+1. We need to implement Auto Scoring feature for MyExam.
+2. The user specified:
+   - MCQ Auto Score
+   - Essay Queue
+   - Teacher Review
+   - Score Calculation
+   - No report card integration.
+   - Run lint.
+   - Run build.
+3. This implies we need a UI for auto-scoring.
