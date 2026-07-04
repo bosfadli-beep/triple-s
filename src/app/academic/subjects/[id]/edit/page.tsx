@@ -36,7 +36,7 @@ export default function EditSubjectPage() {
           setFormData({
             code: data.code,
             name: data.name,
-            status: data.status,
+            status: data.is_active === false ? "Inactive" : "Active",
           });
         }
       } catch (err: unknown) {
@@ -63,7 +63,7 @@ export default function EditSubjectPage() {
         .update({
           code: formData.code,
           name: formData.name,
-          status: formData.status
+          is_active: formData.status === "Active"
         })
         .eq("id", id);
 

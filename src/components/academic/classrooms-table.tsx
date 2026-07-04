@@ -15,7 +15,7 @@ type Classroom = {
   id: string;
   name: string;
   capacity: number;
-  status: string;
+  is_active: boolean;
   academic_years: { name: string } | null;
   levels: { name: string } | null;
   teachers: { full_name: string } | null;
@@ -44,7 +44,7 @@ export default function ClassroomsTable() {
           id,
           name,
           capacity,
-          status,
+          is_active,
           academic_years ( name ),
           levels ( name ),
           teachers:homeroom_teacher_id ( full_name )
@@ -123,7 +123,7 @@ export default function ClassroomsTable() {
               <td className="px-6 py-4 text-slate-700">{classroom.academic_years?.name || "-"}</td>
               <td className="px-6 py-4 text-slate-700">{classroom.capacity}</td>
               <td className="px-6 py-4">
-                <StatusBadge status={classroom.status} />
+                <StatusBadge status={classroom.is_active ? "Active" : "Inactive"} />
               </td>
               <td className="px-6 py-4 text-right">
                 <ActionDropdown

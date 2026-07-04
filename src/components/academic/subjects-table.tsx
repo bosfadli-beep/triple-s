@@ -15,7 +15,7 @@ type Subject = {
   id: string;
   name: string;
   code: string;
-  status: string;
+  is_active: boolean;
 };
 
 const HEADERS = ["Code", "Name", "Status", "Actions"];
@@ -106,7 +106,7 @@ export default function SubjectsTable() {
               <td className="px-6 py-4 font-mono font-medium text-slate-900">{subject.code}</td>
               <td className="px-6 py-4 text-slate-700 font-medium">{subject.name}</td>
               <td className="px-6 py-4">
-                <StatusBadge status={subject.status} />
+                <StatusBadge status={subject.is_active ? "Active" : "Inactive"} />
               </td>
               <td className="px-6 py-4 text-right">
                 <ActionDropdown

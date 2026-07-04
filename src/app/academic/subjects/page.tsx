@@ -24,8 +24,8 @@ export default function SubjectsPage() {
           { count: inactiveCount },
         ] = await Promise.all([
           supabase.from("subjects").select('*', { count: 'exact', head: true }),
-          supabase.from("subjects").select('*', { count: 'exact', head: true }).eq('status', 'Active'),
-          supabase.from("subjects").select('*', { count: 'exact', head: true }).eq('status', 'Inactive'),
+          supabase.from("subjects").select('*', { count: 'exact', head: true }).eq('is_active', true),
+          supabase.from("subjects").select('*', { count: 'exact', head: true }).eq('is_active', false),
         ]);
 
         setStats({

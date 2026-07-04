@@ -15,7 +15,7 @@ export default function NewTeacherPage() {
   const [errorMsg, setErrorMsg] = useState("");
 
   const [formData, setFormData] = useState({
-    nip: "",
+    nik: "",
     full_name: "",
     gender: "",
     status: "Active",
@@ -34,10 +34,10 @@ export default function NewTeacherPage() {
       const { error } = await supabase
         .from("teachers")
         .insert([{
-          nip: formData.nip,
+          nik: formData.nik,
           full_name: formData.full_name,
           gender: formData.gender,
-          status: formData.status
+          is_active: formData.status === "Active"
         }]);
 
       if (error) throw new Error(error.message);
@@ -82,8 +82,8 @@ export default function NewTeacherPage() {
             </CardHeader>
             <CardContent className="p-6 space-y-4">
 
-              <FormField label="NIP" required>
-                <FormInput required name="nip" value={formData.nip} onChange={handleChange} placeholder="Nomor Induk Pegawai" className="font-mono" />
+              <FormField label="NIK" required>
+                <FormInput required name="nik" value={formData.nik} onChange={handleChange} placeholder="Nomor Induk Kependudukan" className="font-mono" />
               </FormField>
 
               <FormField label="Full Name" required>

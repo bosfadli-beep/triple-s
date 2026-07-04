@@ -34,8 +34,8 @@ export default function EditAssessmentPage() {
     const loadData = async () => {
       try {
         const [subjRes, classRes, assessRes] = await Promise.all([
-          supabase.from("subjects").select("id, name").eq("status", "Active"),
-          supabase.from("classrooms").select("id, name").eq("status", "Active"),
+          supabase.from("subjects").select("id, name").eq("is_active", true),
+          supabase.from("classrooms").select("id, name").eq("is_active", true),
           supabase.from("assessments").select("*").eq("id", id).single()
         ]);
 

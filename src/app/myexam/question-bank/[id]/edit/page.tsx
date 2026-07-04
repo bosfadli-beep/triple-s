@@ -42,7 +42,7 @@ export default function EditQuestionBankPage() {
     const loadData = async () => {
       try {
         const [subjRes, levelRes, bankRes] = await Promise.all([
-          supabase.from("subjects").select("id, name").eq("status", "Active"),
+          supabase.from("subjects").select("id, name").eq("is_active", true),
           supabase.from("levels").select("id, name"),
           supabase.from("question_banks").select("*").eq("id", id).single()
         ]);

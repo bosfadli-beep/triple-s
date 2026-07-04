@@ -10,10 +10,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 type TeacherDetail = {
   id: string;
-  nip: string;
+  nik: string;
   full_name: string;
   gender: string;
-  status: string;
+  is_active: boolean;
 };
 
 export default function TeacherDetailPage() {
@@ -107,12 +107,12 @@ export default function TeacherDetailPage() {
               <div className="flex-1 pb-1">
                 <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 mb-1">
                   <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{teacher.full_name}</h1>
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getStatusColor(teacher.status)}`}>
-                    {teacher.status}
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getStatusColor(teacher.is_active ? "Active" : "Inactive")}`}>
+                    {teacher.is_active ? "Active" : "Inactive"}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-4 text-sm text-slate-500 font-medium">
-                  <span className="flex items-center gap-1.5"><UserIcon className="w-4 h-4" /> NIP: {teacher.nip}</span>
+                  <span className="flex items-center gap-1.5"><UserIcon className="w-4 h-4" /> NIK: {teacher.nik}</span>
                 </div>
               </div>
             </div>
@@ -133,8 +133,8 @@ export default function TeacherDetailPage() {
                 <span className="col-span-2 text-sm font-medium text-slate-900">{teacher.full_name}</span>
               </div>
               <div className="grid grid-cols-3 p-4 hover:bg-slate-50/50 transition-colors">
-                <span className="text-sm font-medium text-slate-500">NIP</span>
-                <span className="col-span-2 text-sm font-medium text-slate-900 font-mono">{teacher.nip}</span>
+                <span className="text-sm font-medium text-slate-500">NIK</span>
+                <span className="col-span-2 text-sm font-medium text-slate-900 font-mono">{teacher.nik}</span>
               </div>
               <div className="grid grid-cols-3 p-4 hover:bg-slate-50/50 transition-colors">
                 <span className="text-sm font-medium text-slate-500">Gender</span>

@@ -31,10 +31,10 @@ export default function DashboardPage() {
           { count: subjectCount }
         ] = await Promise.all([
           supabase.from("students").select('*', { count: 'exact', head: true }).eq('status', 'Active'),
-          supabase.from("teachers").select('*', { count: 'exact', head: true }).eq('status', 'Active'),
+          supabase.from("teachers").select('*', { count: 'exact', head: true }).eq('is_active', true),
           supabase.from("levels").select('*', { count: 'exact', head: true }),
-          supabase.from("classrooms").select('*', { count: 'exact', head: true }).eq('status', 'Active'),
-          supabase.from("subjects").select('*', { count: 'exact', head: true }).eq('status', 'Active')
+          supabase.from("classrooms").select('*', { count: 'exact', head: true }).eq('is_active', true),
+          supabase.from("subjects").select('*', { count: 'exact', head: true }).eq('is_active', true)
         ]);
 
         setStats({
