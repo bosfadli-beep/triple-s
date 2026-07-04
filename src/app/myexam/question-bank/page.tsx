@@ -21,7 +21,7 @@ export default function QuestionBankPage() {
         <PageContainer>
           <PageHeader
             title="Question Bank"
-            description="Manage pools of questions for various assessments."
+            description="Manage individual questions for various assessments."
             breadcrumbs={[
               { label: "Dashboard", href: "/dashboard" },
               { label: "MyExam" },
@@ -31,15 +31,15 @@ export default function QuestionBankPage() {
               <Link href="/myexam/question-bank/new">
                 <Button className="bg-sd-primary hover:bg-sd-primary/90 text-white shadow-sm h-9">
                   <Plus className="w-4 h-4 mr-2" />
-                  Add Question Bank
+                  Add Question
                 </Button>
               </Link>
             }
           />
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-2">
-            <StatisticCard title="Total Banks" value={stats.total} icon={Database} />
-            <StatisticCard title="Active Banks" value={stats.active} icon={Database} colorClass="text-emerald-600" bgClass="bg-emerald-50" />
+            <StatisticCard title="Total Questions" value={stats.total} icon={Database} />
+            <StatisticCard title="Active Questions" value={stats.active} icon={Database} colorClass="text-emerald-600" bgClass="bg-emerald-50" />
           </div>
 
           <QuestionBanksTable />
