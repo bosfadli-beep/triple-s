@@ -12,18 +12,14 @@ import { Button } from "@/components/ui/button";
 import { FormField, FormInput, FormSelect } from "@/components/shared/form-fields";
 import { RichEditor } from "@/components/myexam/rich-editor";
 
-
-type Question = {
+type QuestionOption = {
   id?: string;
-  content: string;
-  type: string;
-  points: number;
-  topic: string;
-  difficulty: string;
-  explanation: string;
+  option_label: string;
+  option_text: string;
+  is_correct: boolean;
 };
 
-export default function EditQuestionBankPage() {
+export default function EditQuestionPage() {
   const router = useRouter();
   const { id } = useParams() as { id: string };
   const [loading, setLoading] = useState(true);
@@ -38,60 +34,84 @@ export default function EditQuestionBankPage() {
     subject_id: "",
     level_id: "",
     status: "Active",
+    question_type: "Multiple Choice",
+    difficulty: "Medium",
+    topic: "",
   });
 
-  const [originalTitle, setOriginalTitle] = useState("");
-  // Using originalTitle in form handler
+  const [questionText, setQuestionText] = useState("");
+  const [explanation, setExplanation] = useState("");
 
-  const [questions, setQuestions] = useState<Question[]>([]);
-  const [deletedIds, setDeletedIds] = useState<string[]>([]);
+  const [options, setOptions] = useState<QuestionOption[]>([]);
+  const [mediaType, setMediaType] = useState("");
+  const [mediaUrl, setMediaUrl] = useState("");
+  const [keywords, setKeywords] = useState("");
 
   useEffect(() => {
     const loadData = async () => {
       try {
-        const [subjRes, levelRes, bankRes] = await Promise.all([
+        const [subjRes, levelRes, questionRes, optionsRes, mediaRes, keywordsRes] = await Promise.all([
           supabase.from("subjects").select("id, name").eq("is_active", true),
           supabase.from("levels").select("id, name, sort_order"),
-          supabase.from("question_banks").select("*").eq("id", id).single()
+          supabase.from("question_banks").select("*").eq("id", id).single(),
+          supabase.from("question_options").select("*").eq("question_id", id),
+          supabase.from("question_media").select("*").eq("question_id", id).maybeSingle(),
+          supabase.from("question_keywords").select("*").eq("question_id", id)
         ]);
 
         if (subjRes.data) setSubjects(subjRes.data);
         if (levelRes.data) setLevels(levelRes.data);
-        if (bankRes.data) {
-          const l_id = levelRes.data?.find((l: { sort_order: number; id: string }) => l.sort_order === bankRes.data.grade_level)?.id || "";
+
+        if (questionRes.data) {
+          const l_id = levelRes.data?.find((l: { sort_order: number; id: string }) => l.sort_order === questionRes.data.grade_level)?.id || "";
+
           setFormData({
-            title: bankRes.data.title || "",
-            subject_id: bankRes.data.subject_id || "",
+            title: questionRes.data.title || "",
+            subject_id: questionRes.data.subject_id || "",
             level_id: l_id,
-            status: bankRes.data.status || "Active",
+            status: questionRes.data.status || "Active",
+            question_type: questionRes.data.question_type || "Multiple Choice",
+            difficulty: questionRes.data.difficulty || "Medium",
+            topic: questionRes.data.topic || "",
           });
-          setOriginalTitle(bankRes.data.title || "");
 
-          const allQuestionsRes = await supabase.from("question_banks")
-            .select("*")
-            .eq("title", bankRes.data.title)
-            .neq("question_text", "")
-            .neq("is_deleted", true)
-            .order("created_at", { ascending: true });
-
-          if (allQuestionsRes.data) {
-            setQuestions(allQuestionsRes.data.map((q: Record<string, unknown>) => ({
-              id: q.id as string,
-              content: q.question_text as string || "",
-              type: q.question_type as string || "Multiple Choice",
-              points: 10,
-              topic: q.topic as string || bankRes.data.title || "",
-              difficulty: q.difficulty as string || "Medium",
-              explanation: q.explanation as string || ""
-            })));
-          }
+          setQuestionText(questionRes.data.question_text || "");
+          setExplanation(questionRes.data.explanation || "");
         }
+
+        if (optionsRes.data && optionsRes.data.length > 0) {
+          setOptions(optionsRes.data.map((o: Record<string, unknown>) => ({
+            id: o.id as string,
+            option_label: o.option_label as string,
+            option_text: o.option_text as string,
+            is_correct: o.is_correct as boolean
+          })));
+        } else if (questionRes.data?.question_type === "Multiple Choice") {
+          // Provide defaults if missing
+          setOptions([
+            { option_label: "A", option_text: "", is_correct: true },
+            { option_label: "B", option_text: "", is_correct: false },
+            { option_label: "C", option_text: "", is_correct: false },
+            { option_label: "D", option_text: "", is_correct: false },
+          ]);
+        }
+
+        if (mediaRes.data) {
+           setMediaType(mediaRes.data.media_type || "");
+           setMediaUrl(mediaRes.data.file_url || "");
+        }
+
+        if (keywordsRes.data && keywordsRes.data.length > 0) {
+           setKeywords(keywordsRes.data.map((k: Record<string, unknown>) => k.keyword as string).join(", "));
+        }
+
       } catch (err: unknown) {
-        setErrorMsg((err as Error).message || "Failed to load question bank");
+        setErrorMsg((err as Error).message || "Failed to load question");
       } finally {
         setLoading(false);
       }
     };
+
     loadData();
   }, [id]);
 
@@ -99,23 +119,25 @@ export default function EditQuestionBankPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const addQuestion = () => {
-    setQuestions([...questions, { content: "", type: "Multiple Choice", points: 10, topic: formData.title, difficulty: "Medium", explanation: "" }]);
-  };
-
-  const updateQuestion = (index: number, key: string, val: unknown) => {
-    const updated = [...questions];
-    updated[index] = { ...updated[index], [key]: val };
-    setQuestions(updated);
-  };
-
-  const removeQuestion = (index: number) => {
-    const q = questions[index];
-    if (q.id as string) {
-      setDeletedIds([...deletedIds, q.id as string]);
+  const handleOptionChange = (index: number, field: keyof QuestionOption, value: string | boolean) => {
+    const newOptions = [...options];
+    if (field === "is_correct") {
+      newOptions.forEach((opt, i) => opt.is_correct = i === index);
+    } else if (field === "option_label") {
+      newOptions[index].option_label = value as string;
+    } else if (field === "option_text") {
+      newOptions[index].option_text = value as string;
     }
-    const updated = questions.filter((_, i) => i !== index);
-    setQuestions(updated);
+    setOptions(newOptions);
+  };
+
+  const addOption = () => {
+    const nextLabel = String.fromCharCode(65 + options.length);
+    setOptions([...options, { option_label: nextLabel, option_text: "", is_correct: false }]);
+  };
+
+  const removeOption = (index: number) => {
+    setOptions(options.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -124,43 +146,58 @@ export default function EditQuestionBankPage() {
     setErrorMsg("");
 
     try {
-      const grade_level = levels.find(l => l.id === formData.level_id)?.sort_order || null;
+      const qData = {
+        title: formData.title,
+        subject_id: formData.subject_id || null,
+        grade_level: levels.find(l => l.id === formData.level_id)?.sort_order || null,
+        status: formData.status,
+        question_type: formData.question_type,
+        difficulty: formData.difficulty,
+        topic: formData.topic || formData.title,
+        question_text: questionText,
+        explanation: explanation,
+      };
 
-      const { error: metadataErr } = await supabase
+      const { error: bankError } = await supabase
         .from("question_banks")
-        .update({
-          title: formData.title,
-          subject_id: formData.subject_id || null,
-          grade_level: grade_level,
-          status: formData.status
-        })
-        .eq("title", originalTitle)
-        .eq("question_text", "");
+        .update(qData)
+        .eq("id", id);
 
-      if (metadataErr) throw new Error(metadataErr.message);
+      if (bankError) throw new Error(bankError.message);
 
-      for (const q of questions) {
-        const qData = {
-          title: formData.title,
-          subject_id: formData.subject_id || null,
-          grade_level: grade_level,
-          status: formData.status,
-          question_text: q.content as string,
-          question_type: q.type as string,
-          topic: q.topic as string || formData.title,
-          difficulty: q.difficulty as string,
-          explanation: q.explanation as string
-        };
-
-        if (q.id) {
-          await supabase.from("question_banks").update(qData).eq("id", q.id as string);
-        } else {
-          await supabase.from("question_banks").insert([qData]);
-        }
+      // Update options (delete old, insert new)
+      await supabase.from("question_options").delete().eq("question_id", id);
+      if (formData.question_type === "Multiple Choice" && options.length > 0) {
+        const optionsData = options.map(opt => ({
+          question_id: id,
+          option_label: opt.option_label,
+          option_text: opt.option_text,
+          is_correct: opt.is_correct
+        }));
+        await supabase.from("question_options").insert(optionsData);
       }
 
-      if (deletedIds.length > 0) {
-        await supabase.from("question_banks").update({ is_deleted: true }).in("id", deletedIds);
+      // Update media (delete old, insert new if applicable)
+      await supabase.from("question_media").delete().eq("question_id", id);
+      if (mediaType && mediaUrl) {
+        await supabase.from("question_media").insert([{
+          question_id: id,
+          media_type: mediaType,
+          file_url: mediaUrl
+        }]);
+      }
+
+      // Update keywords
+      await supabase.from("question_keywords").delete().eq("question_id", id);
+      if (keywords) {
+        const keywordList = keywords.split(",").map(k => k.trim()).filter(k => k);
+        if (keywordList.length > 0) {
+           const keywordData = keywordList.map(k => ({
+             question_id: id,
+             keyword: k
+           }));
+           await supabase.from("question_keywords").insert(keywordData);
+        }
       }
 
       router.push("/myexam/question-bank");
@@ -186,21 +223,24 @@ export default function EditQuestionBankPage() {
   return (
     <RoleGuard allowedRoles={["Admin", "Teacher"]}>
       <AppLayout>
-        <div className="max-w-4xl mx-auto space-y-6">
+        <div className="max-w-4xl mx-auto space-y-6 pb-20">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <Button variant="outline" size="icon" onClick={() => router.back()} className="h-9 w-9 bg-white">
                 <ChevronLeft className="h-4 w-4" />
               </Button>
               <div>
-                <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Edit Question Bank</h1>
-                <p className="text-sm text-slate-500 mt-1">Manage bank details and its questions.</p>
+                <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Edit Question</h1>
+                <p className="text-sm text-slate-500 mt-1">Manage question details and content.</p>
               </div>
             </div>
             <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => router.back()} className="bg-white">
+                Cancel
+              </Button>
               <Button onClick={handleSubmit} disabled={saving} className="bg-sd-primary hover:bg-sd-primary/90 text-white shadow-sm min-w-[140px]">
                 {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-                Save All Changes
+                Save Changes
               </Button>
             </div>
           </div>
@@ -217,12 +257,12 @@ export default function EditQuestionBankPage() {
                 <CardHeader className="border-b border-slate-100 pb-4">
                   <CardTitle className="text-lg font-semibold flex items-center gap-2">
                     <Database className="w-5 h-5 text-sd-primary" />
-                    Bank Details
+                    Question Details
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-6 space-y-4">
                   <FormField label="Title" required>
-                    <FormInput required name="title" value={formData.title} onChange={handleChange} placeholder="e.g. Final Exam" />
+                    <FormInput required name="title" value={formData.title} onChange={handleChange} placeholder="e.g. Math Final Q1" />
                   </FormField>
                   <FormField label="Subject">
                     <FormSelect required name="subject_id" value={formData.subject_id} onChange={handleChange}>
@@ -236,7 +276,24 @@ export default function EditQuestionBankPage() {
                       {levels.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
                     </FormSelect>
                   </FormField>
-                  <FormField label="Status">
+                  <FormField label="Topic">
+                    <FormInput name="topic" value={formData.topic} onChange={handleChange} placeholder="e.g. Algebra" />
+                  </FormField>
+                  <FormField label="Type" required>
+                    <FormSelect required name="question_type" value={formData.question_type} onChange={handleChange}>
+                      <option value="Multiple Choice">Multiple Choice</option>
+                      <option value="Essay">Essay</option>
+                      <option value="True/False">True/False</option>
+                    </FormSelect>
+                  </FormField>
+                  <FormField label="Difficulty" required>
+                    <FormSelect required name="difficulty" value={formData.difficulty} onChange={handleChange}>
+                      <option value="Easy">Easy</option>
+                      <option value="Medium">Medium</option>
+                      <option value="Hard">Hard</option>
+                    </FormSelect>
+                  </FormField>
+                  <FormField label="Status" required>
                     <FormSelect required name="status" value={formData.status} onChange={handleChange}>
                       <option value="Active">Active</option>
                       <option value="Inactive">Inactive</option>
@@ -247,87 +304,88 @@ export default function EditQuestionBankPage() {
             </div>
 
             <div className="lg:col-span-2 space-y-6">
-              <div className="flex items-center justify-between mb-2">
-                 <h2 className="text-lg font-bold text-slate-900">Questions ({questions.length})</h2>
-                 <Button onClick={addQuestion} variant="outline" size="sm" className="bg-white">
-                    <Plus className="w-4 h-4 mr-2" /> Add Question
-                 </Button>
-              </div>
+               <Card className="border-0 shadow-sm">
+                  <CardHeader className="border-b border-slate-100 pb-4">
+                     <CardTitle className="text-lg font-semibold">Content</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-6 space-y-6">
+                     <div className="space-y-2">
+                        <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Question Text</label>
+                        <RichEditor value={questionText} onChange={setQuestionText} />
+                     </div>
 
-              {questions.length === 0 ? (
-                <div className="text-center p-12 bg-white rounded-xl border border-dashed border-slate-200">
-                   <p className="text-slate-500">No questions added yet. Click &quot;Add Question&quot; to begin.</p>
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  {questions.map((q, idx) => (
-                    <Card key={idx} className="border border-slate-200 shadow-sm relative overflow-visible">
-                      <div className="absolute -left-3 -top-3 w-8 h-8 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center text-sm shadow-sm ring-4 ring-white z-10">
-                         {idx + 1}
-                      </div>
-                      <CardContent className="p-6">
-                        <div className="flex justify-between items-start gap-4 mb-4">
-                           <div className="flex-1 space-y-4">
-                             <div className="flex gap-4">
-                               <div className="space-y-1.5 flex-1">
-                                 <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Question Type</label>
-                                 <select
-                                   value={q.type}
-                                   onChange={(e) => updateQuestion(idx, 'type', e.target.value)}
-                                   className="w-full h-9 px-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700"
-                                 >
-                                   <option value="Multiple Choice">Multiple Choice</option>
-                                   <option value="Essay">Essay</option>
-                                   <option value="True/False">True/False</option>
-                                 </select>
+                     {formData.question_type === "Multiple Choice" && (
+                       <div className="space-y-4">
+                          <div className="flex items-center justify-between">
+                            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Options</label>
+                            <Button type="button" variant="outline" size="sm" onClick={addOption}>
+                              <Plus className="w-4 h-4 mr-2" /> Add Option
+                            </Button>
+                          </div>
+                          <div className="space-y-3">
+                             {options.map((opt, idx) => (
+                               <div key={idx} className="flex items-start gap-3 p-3 border border-slate-200 rounded-md bg-slate-50">
+                                  <div className="pt-2">
+                                    <input
+                                      type="radio"
+                                      name="correct_option"
+                                      checked={opt.is_correct}
+                                      onChange={() => handleOptionChange(idx, "is_correct", true)}
+                                      className="w-4 h-4 text-sd-primary"
+                                    />
+                                  </div>
+                                  <div className="flex-1 space-y-2">
+                                     <div className="flex gap-2">
+                                       <Input
+                                          className="w-16 bg-white"
+                                          value={opt.option_label}
+                                          onChange={(e) => handleOptionChange(idx, "option_label", e.target.value)}
+                                          placeholder="A"
+                                       />
+                                       <Input
+                                          className="flex-1 bg-white"
+                                          value={opt.option_text}
+                                          onChange={(e) => handleOptionChange(idx, "option_text", e.target.value)}
+                                          placeholder="Option text..."
+                                       />
+                                     </div>
+                                  </div>
+                                  <Button type="button" variant="ghost" size="icon" className="text-red-500 hover:bg-red-50" onClick={() => removeOption(idx)}>
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
                                </div>
-                               <div className="space-y-1.5 w-32">
-                                 <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Difficulty</label>
-                                 <select
-                                   value={q.difficulty as string}
-                                   onChange={(e) => updateQuestion(idx, 'difficulty', e.target.value)}
-                                   className="w-full h-9 px-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700"
-                                 >
-                                   <option value="Easy">Easy</option>
-                                   <option value="Medium">Medium</option>
-                                   <option value="Hard">Hard</option>
-                                 </select>
-                               </div>
-                             </div>
-                           </div>
-                           <Button onClick={() => removeQuestion(idx)} variant="ghost" size="icon" className="text-red-500 hover:text-red-700 hover:bg-red-50 mt-6 shrink-0">
-                             <Trash2 className="w-4 h-4" />
-                           </Button>
-                        </div>
+                             ))}
+                          </div>
+                       </div>
+                     )}
 
-                        <div className="space-y-2 mt-4">
-                           <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Topic</label>
-                           <Input
-                             type="text"
-                             value={q.topic as string}
-                             onChange={(e) => updateQuestion(idx, 'topic', e.target.value)}
-                             className="h-9 bg-slate-50"
-                           />
+                     <div className="space-y-2">
+                        <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Explanation</label>
+                        <RichEditor value={explanation} onChange={setExplanation} />
+                     </div>
+
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                           <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Media Type (Optional)</label>
+                           <FormSelect name="mediaType" value={mediaType} onChange={(e) => setMediaType(e.target.value)}>
+                             <option value="">None</option>
+                             <option value="Image">Image</option>
+                             <option value="Video">Video</option>
+                             <option value="Audio">Audio</option>
+                           </FormSelect>
                         </div>
-                        <div className="space-y-2 mt-4">
-                           <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Question Content</label>
-                           <RichEditor
-                             value={q.content}
-                             onChange={(val) => updateQuestion(idx, 'content', val)}
-                           />
+                        <div className="space-y-2">
+                           <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Media URL</label>
+                           <Input value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} placeholder="https://..." disabled={!mediaType} />
                         </div>
-                        <div className="space-y-2 mt-4">
-                           <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Explanation</label>
-                           <RichEditor
-                             value={q.explanation as string}
-                             onChange={(val) => updateQuestion(idx, 'explanation', val)}
-                           />
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
+                     </div>
+
+                     <div className="space-y-2">
+                        <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Keywords (Comma separated)</label>
+                        <Input value={keywords} onChange={(e) => setKeywords(e.target.value)} placeholder="algebra, geometry, final" />
+                     </div>
+                  </CardContent>
+               </Card>
             </div>
           </div>
         </div>
