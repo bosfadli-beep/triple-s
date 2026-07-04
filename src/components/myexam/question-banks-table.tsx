@@ -15,10 +15,10 @@ type QuestionBank = {
   id: string;
   title: string;
   subject_id: string | null;
-  level_id: string | null;
+  grade_level: number | null;
   status: string;
   subjects?: { name: string } | null;
-  levels?: { name: string } | null;
+  level_name?: string;
 };
 
 const HEADERS = ["Title", "Subject", "Level", "Status", "Actions"];
@@ -38,13 +38,20 @@ export default function QuestionBanksTable() {
     const loadBanks = async () => {
       setLoading(true);
 
+      const levelsRes = await supabase.from("levels").select("name, sort_order");
+      const levelsMap = new Map();
+      if (levelsRes.data) {
+        levelsRes.data.forEach(l => levelsMap.set(l.sort_order, l.name));
+      }
+
       let query = supabase
         .from("question_banks")
         .select(`
-          *,
-          subjects(name),
-          levels(name)
-        `, { count: "exact" });
+          id, title, subject_id, grade_level, status,
+          subjects(name)
+        `, { count: "exact" })
+        .eq("question_text", "")
+        .neq("is_deleted", true);
 
       if (searchQuery) {
         query = query.ilike("title", `%${searchQuery}%`);
@@ -58,7 +65,11 @@ export default function QuestionBanksTable() {
 
       if (isMounted) {
         if (!error && data) {
-          setBanks(data as unknown as QuestionBank[]);
+          const mappedData = data.map((item: Record<string, unknown>) => ({
+            ...item,
+            level_name: item.grade_level != null ? levelsMap.get(item.grade_level) : undefined
+          }));
+          setBanks(mappedData as QuestionBank[]);
           setTotalCount(count || 0);
         } else {
           setBanks([]);
@@ -116,7 +127,7 @@ export default function QuestionBanksTable() {
             <tr key={item.id} className="hover:bg-slate-50/50 transition-colors group">
               <td className="px-6 py-4 font-medium text-slate-900">{item.title}</td>
               <td className="px-6 py-4 text-slate-600">{item.subjects?.name || "-"}</td>
-              <td className="px-6 py-4 text-slate-600">{item.levels?.name || "-"}</td>
+              <td className="px-6 py-4 text-slate-600">{item.level_name || "-"}</td>
               <td className="px-6 py-4">
                 <StatusBadge status={item.status} />
               </td>

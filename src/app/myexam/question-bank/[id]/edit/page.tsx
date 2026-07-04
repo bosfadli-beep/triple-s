@@ -12,11 +12,15 @@ import { Button } from "@/components/ui/button";
 import { FormField, FormInput, FormSelect } from "@/components/shared/form-fields";
 import { RichEditor } from "@/components/myexam/rich-editor";
 
+
 type Question = {
-  id?: string; // missing if new
+  id?: string;
   content: string;
   type: string;
   points: number;
+  topic: string;
+  difficulty: string;
+  explanation: string;
 };
 
 export default function EditQuestionBankPage() {
@@ -27,7 +31,7 @@ export default function EditQuestionBankPage() {
   const [errorMsg, setErrorMsg] = useState("");
 
   const [subjects, setSubjects] = useState<{id: string, name: string}[]>([]);
-  const [levels, setLevels] = useState<{id: string, name: string}[]>([]);
+  const [levels, setLevels] = useState<{id: string, name: string, sort_order: number}[]>([]);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -36,33 +40,52 @@ export default function EditQuestionBankPage() {
     status: "Active",
   });
 
+  const [originalTitle, setOriginalTitle] = useState("");
+  // Using originalTitle in form handler
+
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
 
   useEffect(() => {
     const loadData = async () => {
       try {
         const [subjRes, levelRes, bankRes] = await Promise.all([
           supabase.from("subjects").select("id, name").eq("is_active", true),
-          supabase.from("levels").select("id, name"),
+          supabase.from("levels").select("id, name, sort_order"),
           supabase.from("question_banks").select("*").eq("id", id).single()
         ]);
 
         if (subjRes.data) setSubjects(subjRes.data);
         if (levelRes.data) setLevels(levelRes.data);
         if (bankRes.data) {
+          const l_id = levelRes.data?.find((l: { sort_order: number; id: string }) => l.sort_order === bankRes.data.grade_level)?.id || "";
           setFormData({
             title: bankRes.data.title || "",
             subject_id: bankRes.data.subject_id || "",
-            level_id: bankRes.data.level_id || "",
+            level_id: l_id,
             status: bankRes.data.status || "Active",
           });
+          setOriginalTitle(bankRes.data.title || "");
+
+          const allQuestionsRes = await supabase.from("question_banks")
+            .select("*")
+            .eq("title", bankRes.data.title)
+            .neq("question_text", "")
+            .neq("is_deleted", true)
+            .order("created_at", { ascending: true });
+
+          if (allQuestionsRes.data) {
+            setQuestions(allQuestionsRes.data.map((q: Record<string, unknown>) => ({
+              id: q.id as string,
+              content: q.question_text as string || "",
+              type: q.question_type as string || "Multiple Choice",
+              points: 10,
+              topic: q.topic as string || bankRes.data.title || "",
+              difficulty: q.difficulty as string || "Medium",
+              explanation: q.explanation as string || ""
+            })));
+          }
         }
-
-        // Mock loading questions for now
-        setQuestions([
-          { id: "q1", content: "<p>What is 2 + 2?</p>", type: "Multiple Choice", points: 10 }
-        ]);
-
       } catch (err: unknown) {
         setErrorMsg((err as Error).message || "Failed to load question bank");
       } finally {
@@ -77,7 +100,7 @@ export default function EditQuestionBankPage() {
   };
 
   const addQuestion = () => {
-    setQuestions([...questions, { content: "", type: "Multiple Choice", points: 10 }]);
+    setQuestions([...questions, { content: "", type: "Multiple Choice", points: 10, topic: formData.title, difficulty: "Medium", explanation: "" }]);
   };
 
   const updateQuestion = (index: number, key: string, val: unknown) => {
@@ -87,6 +110,10 @@ export default function EditQuestionBankPage() {
   };
 
   const removeQuestion = (index: number) => {
+    const q = questions[index];
+    if (q.id as string) {
+      setDeletedIds([...deletedIds, q.id as string]);
+    }
     const updated = questions.filter((_, i) => i !== index);
     setQuestions(updated);
   };
@@ -97,19 +124,44 @@ export default function EditQuestionBankPage() {
     setErrorMsg("");
 
     try {
-      const { error } = await supabase
+      const grade_level = levels.find(l => l.id === formData.level_id)?.sort_order || null;
+
+      const { error: metadataErr } = await supabase
         .from("question_banks")
         .update({
           title: formData.title,
           subject_id: formData.subject_id || null,
-          level_id: formData.level_id || null,
+          grade_level: grade_level,
           status: formData.status
         })
-        .eq("id", id);
+        .eq("title", originalTitle)
+        .eq("question_text", "");
 
-      if (error) throw new Error(error.message);
+      if (metadataErr) throw new Error(metadataErr.message);
 
-      // Questions insert/update would go here, omitting for simulated demo.
+      for (const q of questions) {
+        const qData = {
+          title: formData.title,
+          subject_id: formData.subject_id || null,
+          grade_level: grade_level,
+          status: formData.status,
+          question_text: q.content as string,
+          question_type: q.type as string,
+          topic: q.topic as string || formData.title,
+          difficulty: q.difficulty as string,
+          explanation: q.explanation as string
+        };
+
+        if (q.id) {
+          await supabase.from("question_banks").update(qData).eq("id", q.id as string);
+        } else {
+          await supabase.from("question_banks").insert([qData]);
+        }
+      }
+
+      if (deletedIds.length > 0) {
+        await supabase.from("question_banks").update({ is_deleted: true }).in("id", deletedIds);
+      }
 
       router.push("/myexam/question-bank");
     } catch (err: unknown) {
@@ -230,13 +282,16 @@ export default function EditQuestionBankPage() {
                                  </select>
                                </div>
                                <div className="space-y-1.5 w-32">
-                                 <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Points</label>
-                                 <Input
-                                   type="number"
-                                   value={q.points}
-                                   onChange={(e) => updateQuestion(idx, 'points', parseInt(e.target.value))}
-                                   className="h-9 bg-slate-50"
-                                 />
+                                 <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Difficulty</label>
+                                 <select
+                                   value={q.difficulty as string}
+                                   onChange={(e) => updateQuestion(idx, 'difficulty', e.target.value)}
+                                   className="w-full h-9 px-3 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-sd-primary text-slate-700"
+                                 >
+                                   <option value="Easy">Easy</option>
+                                   <option value="Medium">Medium</option>
+                                   <option value="Hard">Hard</option>
+                                 </select>
                                </div>
                              </div>
                            </div>
@@ -246,10 +301,26 @@ export default function EditQuestionBankPage() {
                         </div>
 
                         <div className="space-y-2 mt-4">
+                           <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Topic</label>
+                           <Input
+                             type="text"
+                             value={q.topic as string}
+                             onChange={(e) => updateQuestion(idx, 'topic', e.target.value)}
+                             className="h-9 bg-slate-50"
+                           />
+                        </div>
+                        <div className="space-y-2 mt-4">
                            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Question Content</label>
                            <RichEditor
                              value={q.content}
                              onChange={(val) => updateQuestion(idx, 'content', val)}
+                           />
+                        </div>
+                        <div className="space-y-2 mt-4">
+                           <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Explanation</label>
+                           <RichEditor
+                             value={q.explanation as string}
+                             onChange={(val) => updateQuestion(idx, 'explanation', val)}
                            />
                         </div>
                       </CardContent>

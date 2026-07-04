@@ -16,7 +16,7 @@ export default function NewQuestionBankPage() {
   const [errorMsg, setErrorMsg] = useState("");
 
   const [subjects, setSubjects] = useState<{id: string, name: string}[]>([]);
-  const [levels, setLevels] = useState<{id: string, name: string}[]>([]);
+  const [levels, setLevels] = useState<{id: string, name: string, sort_order: number}[]>([]);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -30,7 +30,7 @@ export default function NewQuestionBankPage() {
       try {
         const [subjRes, levelRes] = await Promise.all([
           supabase.from("subjects").select("id, name").eq("is_active", true),
-          supabase.from("levels").select("id, name"),
+          supabase.from("levels").select("id, name, sort_order"),
         ]);
         if (subjRes.data) setSubjects(subjRes.data);
         if (levelRes.data) setLevels(levelRes.data);
@@ -56,8 +56,12 @@ export default function NewQuestionBankPage() {
         .insert([{
           title: formData.title,
           subject_id: formData.subject_id || null,
-          level_id: formData.level_id || null,
-          status: formData.status
+          grade_level: levels.find(l => l.id === formData.level_id)?.sort_order || null,
+          status: formData.status,
+          question_text: "",
+          topic: formData.title,
+          question_type: "Multiple Choice",
+          difficulty: "Medium"
         }]);
 
       if (error) throw new Error(error.message);
