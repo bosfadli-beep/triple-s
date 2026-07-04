@@ -213,6 +213,29 @@ export default function AppSidebar() {
           </nav>
         </div>
 
+        {/* Parent Portal Section */}
+        <div>
+          {!isCollapsed && (
+            <div className="px-3 mb-3 text-xs font-bold text-white/40 uppercase tracking-widest mt-6">
+              Parent Portal
+            </div>
+          )}
+          <nav className="space-y-1">
+            <Link
+              href="/parent"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all group ${
+                pathname.startsWith("/parent")
+                  ? "bg-white/15 text-white shadow-sm"
+                  : "text-white/70 hover:bg-white/10 hover:text-white"
+              }`}
+              title={isCollapsed ? "Parent Portal" : undefined}
+            >
+              <Users className={`w-5 h-5 shrink-0 transition-colors ${pathname.startsWith("/parent") ? "text-white" : "text-white/50 group-hover:text-white"}`} />
+              {!isCollapsed && <span className="font-medium text-sm">Parent Portal</span>}
+            </Link>
+          </nav>
+        </div>
+
       </div>
 
       <div className="p-4 border-t border-white/10 shrink-0 bg-white/5">

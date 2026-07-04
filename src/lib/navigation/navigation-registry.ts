@@ -83,6 +83,14 @@ export const SIDEBAR_REGISTRY: NavigationItem[] = [
     icon: 'Settings',
     featureModule: FeatureModule.SETTINGS,
     roles: [ROLES.SUPER_ADMIN],
+  },
+  {
+    id: 'parent',
+    title: 'Parent Portal',
+    href: '/parent',
+    icon: 'Users',
+    featureModule: FeatureModule.PARENT_PORTAL,
+    roles: [ROLES.SUPER_ADMIN, ROLES.PARENT],
   }
 ];
 
