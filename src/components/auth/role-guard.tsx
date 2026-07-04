@@ -4,13 +4,16 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase-client";
 import { Loader2 } from "lucide-react";
+import { PermissionService } from "@/lib/permissions/permission-service";
+import { Action, Role } from "@/lib/permissions/permission-types";
 
 interface RoleGuardProps {
   children: React.ReactNode;
-  allowedRoles: string[];
+  allowedRoles?: string[];
+  requiredAction?: Action;
 }
 
-export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
+export function RoleGuard({ children, allowedRoles, requiredAction }: RoleGuardProps) {
   const router = useRouter();
   const [status, setStatus] = useState<"loading" | "authorized" | "unauthorized">("loading");
 
@@ -39,8 +42,30 @@ export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
           return;
         }
 
-        const userRole = (roleData as unknown as { roles: { role_name: string } })?.roles?.role_name;
-        if (userRole && allowedRoles.includes(userRole)) {
+        const userRole = (roleData as unknown as { roles: { role_name: string } })?.roles?.role_name as Role;
+
+        if (userRole === PermissionService.ROLES.SUPER_ADMIN) {
+          setStatus("authorized");
+          return;
+        }
+
+        let isAuthorized = false;
+
+        if (allowedRoles && allowedRoles.length > 0) {
+          if (allowedRoles.includes(userRole)) {
+            isAuthorized = true;
+          }
+        } else if (requiredAction) {
+          if (PermissionService.hasPermission(userRole, requiredAction)) {
+            isAuthorized = true;
+          }
+        } else {
+          // If neither allowedRoles nor requiredAction is provided, but we got here, just authorize
+          // This allows using RoleGuard just to ensure *any* valid role exists, though usually one prop is provided.
+          isAuthorized = true;
+        }
+
+        if (isAuthorized) {
           setStatus("authorized");
         } else {
           router.replace("/forbidden");
@@ -63,7 +88,7 @@ export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
       active = false;
       sub.subscription.unsubscribe();
     };
-  }, [allowedRoles, router]);
+  }, [allowedRoles, requiredAction, router]);
 
   if (status !== "authorized") {
     return (
