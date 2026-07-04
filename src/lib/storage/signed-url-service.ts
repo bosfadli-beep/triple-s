@@ -1,4 +1,4 @@
-import { IStorageProvider } from './storage-types';
+import { IStorageProvider } from './storage-provider';
 
 export class SignedUrlService {
   private provider: IStorageProvider;
