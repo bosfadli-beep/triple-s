@@ -1,4 +1,5 @@
-import { IStorageProvider, StorageFile, UploadOptions, UploadResult, ValidationOptions } from './storage-types';
+import { StorageFile, UploadOptions, UploadResult, ValidationOptions } from './storage-types';
+import { IStorageProvider } from './storage-provider';
 import { UploadService } from './upload-service';
 
 export class StorageService {
