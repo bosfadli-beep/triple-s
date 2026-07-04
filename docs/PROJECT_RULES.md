@@ -75,3 +75,17 @@ Historical Migration Files
 Always follow the highest-priority source.
 
 Never attempt to reconcile conflicts by inventing new columns or changing the database.
+
+## Sprint Discipline
+
+Every sprint must remain within its defined scope.
+
+Do not refactor unrelated modules.
+
+Do not improve unrelated code.
+
+Do not modify shared infrastructure unless explicitly required.
+
+Finish the requested sprint first.
+
+Refactoring belongs to a dedicated refactoring sprint.
