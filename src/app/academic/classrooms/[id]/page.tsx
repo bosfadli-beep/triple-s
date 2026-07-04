@@ -12,7 +12,7 @@ type ClassroomDetail = {
   id: string;
   name: string;
   capacity: number;
-  status: string;
+  is_active: boolean;
   academic_years: { name: string } | null;
   levels: { name: string } | null;
   teachers: { full_name: string } | null;
@@ -124,8 +124,8 @@ export default function ClassroomDetailPage() {
               <div className="flex-1 pb-1">
                 <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 mb-1">
                   <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Class {classroom.name}</h1>
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getStatusColor(classroom.status)}`}>
-                    {classroom.status}
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getStatusColor(classroom.is_active ? "Active" : "Inactive")}`}>
+                    {classroom.is_active ? "Active" : "Inactive"}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-4 text-sm text-slate-500 font-medium">

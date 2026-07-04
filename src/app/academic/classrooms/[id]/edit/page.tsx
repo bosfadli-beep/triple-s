@@ -36,7 +36,7 @@ export default function EditClassroomPage() {
         const [ayRes, levelsRes, teachersRes, classroomRes] = await Promise.all([
           supabase.from("academic_years").select("id, name, is_active").order("name", { ascending: false }),
           supabase.from("levels").select("id, name").order("sort_order"),
-          supabase.from("teachers").select("id, full_name").eq("status", "Active").order("full_name"),
+          supabase.from("teachers").select("id, full_name").eq("is_active", true).order("full_name"),
           supabase.from("classrooms").select("*").eq("id", id).single()
         ]);
 
@@ -49,7 +49,7 @@ export default function EditClassroomPage() {
           setFormData({
             name: classroomRes.data.name,
             capacity: classroomRes.data.capacity.toString(),
-            status: classroomRes.data.status,
+            status: classroomRes.data.is_active === false ? "Inactive" : "Active",
             academic_year_id: classroomRes.data.academic_year_id || "",
             level_id: classroomRes.data.level_id || "",
             homeroom_teacher_id: classroomRes.data.homeroom_teacher_id || "",
@@ -79,7 +79,7 @@ export default function EditClassroomPage() {
         .update({
           name: formData.name,
           capacity: parseInt(formData.capacity, 10),
-          status: formData.status,
+          is_active: formData.status === "Active",
           academic_year_id: formData.academic_year_id || null,
           level_id: formData.level_id || null,
           homeroom_teacher_id: formData.homeroom_teacher_id || null

@@ -13,13 +13,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 type Teacher = {
   id: string;
-  nip: string;
+  nik: string;
   full_name: string;
   gender: string;
-  status: string;
+  is_active: boolean;
 };
 
-const HEADERS = ["Teacher", "NIP", "Gender", "Status", "Actions"];
+const HEADERS = ["Teacher", "NIK", "Gender", "Status", "Actions"];
 
 export default function TeachersTable() {
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -41,7 +41,7 @@ export default function TeachersTable() {
         .select("*", { count: "exact" });
 
       if (searchQuery) {
-        query = query.or(`full_name.ilike.%${searchQuery}%,nip.ilike.%${searchQuery}%`);
+        query = query.or(`full_name.ilike.%${searchQuery}%,nik.ilike.%${searchQuery}%`);
       }
 
       const from = (page - 1) * pageSize;
@@ -76,7 +76,7 @@ export default function TeachersTable() {
   return (
     <div className="space-y-4">
       <FilterToolbar
-        searchPlaceholder="Search teachers by name or NIP..."
+        searchPlaceholder="Search teachers by name or NIK..."
         searchValue={searchQuery}
         onSearchChange={handleSearchChange}
       />
@@ -113,10 +113,10 @@ export default function TeachersTable() {
                   <span className="font-medium text-slate-900">{teacher.full_name}</span>
                 </div>
               </td>
-              <td className="px-6 py-4 font-mono text-slate-600">{teacher.nip}</td>
+              <td className="px-6 py-4 font-mono text-slate-600">{teacher.nik}</td>
               <td className="px-6 py-4 text-slate-600">{teacher.gender === 'L' ? 'Male (L)' : teacher.gender === 'P' ? 'Female (P)' : teacher.gender}</td>
               <td className="px-6 py-4">
-                <StatusBadge status={teacher.status} />
+                <StatusBadge status={teacher.is_active ? "Active" : "Inactive"} />
               </td>
               <td className="px-6 py-4 text-right">
                 <ActionDropdown

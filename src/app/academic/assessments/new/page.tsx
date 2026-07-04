@@ -31,8 +31,8 @@ export default function NewAssessmentPage() {
   useEffect(() => {
     const loadRefs = async () => {
       const [subjRes, classRes] = await Promise.all([
-        supabase.from("subjects").select("id, name").eq("status", "Active"),
-        supabase.from("classrooms").select("id, name").eq("status", "Active")
+        supabase.from("subjects").select("id, name").eq("is_active", true),
+        supabase.from("classrooms").select("id, name").eq("is_active", true)
       ]);
       if (subjRes.data) setSubjects(subjRes.data);
       if (classRes.data) setClassrooms(classRes.data);

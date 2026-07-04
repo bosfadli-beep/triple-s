@@ -35,7 +35,7 @@ export default function NewSubjectPage() {
         .insert([{
           code: formData.code,
           name: formData.name,
-          status: formData.status
+          is_active: formData.status === "Active"
         }]);
 
       if (error) throw new Error(error.message);

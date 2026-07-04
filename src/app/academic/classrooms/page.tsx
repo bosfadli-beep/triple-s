@@ -18,7 +18,7 @@ export default function ClassroomsPage() {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const { data: classrooms } = await supabase.from("classrooms").select('id, capacity, status');
+        const { data: classrooms } = await supabase.from("classrooms").select('id, capacity, is_active');
         const { data: students } = await supabase.from("students").select('current_classroom_id').eq('status', 'Active').not('current_classroom_id', 'is', null);
 
         let total = 0;
@@ -37,7 +37,7 @@ export default function ClassroomsPage() {
           }, {});
 
           classrooms.forEach(c => {
-             if (c.status !== 'Active') {
+             if (c.is_active !== true) {
                inactive++;
              } else {
                const enrolled = studentCountsByClass[c.id] || 0;

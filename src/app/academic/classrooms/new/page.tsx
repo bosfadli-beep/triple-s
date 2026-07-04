@@ -33,7 +33,7 @@ export default function NewClassroomPage() {
       const [ayRes, levelsRes, teachersRes] = await Promise.all([
         supabase.from("academic_years").select("id, name, is_active").order("name", { ascending: false }),
         supabase.from("levels").select("id, name").order("sort_order"),
-        supabase.from("teachers").select("id, full_name").eq("status", "Active").order("full_name")
+        supabase.from("teachers").select("id, full_name").eq("is_active", true).order("full_name")
       ]);
 
       if (ayRes.data) {
@@ -62,7 +62,7 @@ export default function NewClassroomPage() {
         .insert([{
           name: formData.name,
           capacity: parseInt(formData.capacity, 10),
-          status: formData.status,
+          is_active: formData.status === "Active",
           academic_year_id: formData.academic_year_id || null,
           level_id: formData.level_id || null,
           homeroom_teacher_id: formData.homeroom_teacher_id || null

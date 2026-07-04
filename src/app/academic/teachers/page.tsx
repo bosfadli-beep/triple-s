@@ -25,9 +25,9 @@ export default function TeachersPage() {
           { count: leaveCount },
         ] = await Promise.all([
           supabase.from("teachers").select('*', { count: 'exact', head: true }),
-          supabase.from("teachers").select('*', { count: 'exact', head: true }).eq('status', 'Active'),
-          supabase.from("teachers").select('*', { count: 'exact', head: true }).in('status', ['Inactive', 'Resigned']),
-          supabase.from("teachers").select('*', { count: 'exact', head: true }).eq('status', 'On Leave'),
+          supabase.from("teachers").select('*', { count: 'exact', head: true }).eq('is_active', true),
+          supabase.from("teachers").select('*', { count: 'exact', head: true }).eq('is_active', false),
+          supabase.from("teachers").select('*', { count: 'exact', head: true }).eq('is_active', false),
         ]);
 
         setStats({

@@ -17,7 +17,7 @@ export default function EditTeacherPage() {
   const [errorMsg, setErrorMsg] = useState("");
 
   const [formData, setFormData] = useState({
-    nip: "",
+    nik: "",
     full_name: "",
     gender: "",
     status: "Active",
@@ -35,10 +35,10 @@ export default function EditTeacherPage() {
         if (error) throw new Error(error.message);
         if (data) {
           setFormData({
-            nip: data.nip || "",
+            nik: data.nik || "",
             full_name: data.full_name || "",
             gender: data.gender || "",
-            status: data.status || "Active",
+            status: data.is_active === false ? "Inactive" : "Active",
           });
         }
       } catch (err: unknown) {
@@ -63,10 +63,10 @@ export default function EditTeacherPage() {
       const { error } = await supabase
         .from("teachers")
         .update({
-          nip: formData.nip,
+          nik: formData.nik,
           full_name: formData.full_name,
           gender: formData.gender,
-          status: formData.status
+          is_active: formData.status === "Active"
         })
         .eq("id", id);
 
@@ -122,8 +122,8 @@ export default function EditTeacherPage() {
             </CardHeader>
             <CardContent className="p-6 space-y-4">
 
-              <FormField label="NIP" required>
-                <FormInput required name="nip" value={formData.nip} onChange={handleChange} placeholder="Nomor Induk Pegawai" className="font-mono" />
+              <FormField label="NIK" required>
+                <FormInput required name="nik" value={formData.nik} onChange={handleChange} placeholder="Nomor Induk Kependudukan" className="font-mono" />
               </FormField>
 
               <FormField label="Full Name" required>
