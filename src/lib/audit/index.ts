@@ -1,3 +1,4 @@
 export * from './audit-types';
-export * from './audit-models';
+export * from './audit-events';
+export * from './audit-logger';
 export * from './audit-service';

@@ -1,46 +1,31 @@
-import { AuditLogEntry, CreateAuditLogDTO } from './audit-models';
-import { AuditAction, AuditModule } from './audit-types';
+import { AuditLogger } from './audit-logger';
+import { AuditLogEntry, AuditModule, AuditAction, CreateAuditLogDTO } from './audit-types';
+import { AUDIT_EVENTS } from './audit-events';
 
 /**
- * In-memory storage for audit logs since database schema is strictly locked
- * and there is no audit table in the schema.
- */
-const auditLogsStorage: AuditLogEntry[] = [];
-
-/**
- * AuditService provides reusable methods to log system events.
- * Currently, logs are kept in-memory and printed to console for observability
- * to avoid database schema errors.
+ * AuditService provides reusable methods to log system events for specific modules.
  */
 export class AuditService {
   /**
    * Generic logging method
    */
-  static async log(dto: CreateAuditLogDTO): Promise<AuditLogEntry> {
-    const newLog: AuditLogEntry = {
-      id: crypto.randomUUID(),
-      createdAt: new Date(),
-      ...dto,
-    };
-
-    // Store in-memory
-    auditLogsStorage.push(newLog);
-
-    // Output for observability
-    console.log(`[AUDIT] ${newLog.createdAt.toISOString()} | [${newLog.module}] ${newLog.action}: ${newLog.description}`);
-
-    return newLog;
+  static log(dto: CreateAuditLogDTO): AuditLogEntry {
+    return AuditLogger.log(dto);
   }
 
   /**
-   * Helper for Login/Auth events
+   * Helper for Auth events
    */
-  static async logLogin(userId: string, success: boolean, ipAddress?: string, userAgent?: string): Promise<AuditLogEntry> {
-    return this.log({
+  static logAuth(userId: string | null, action: 'LOGIN' | 'LOGOUT', success: boolean, ipAddress?: string, userAgent?: string): AuditLogEntry {
+    const description = action === 'LOGIN'
+      ? (success ? AUDIT_EVENTS.AUTH.LOGIN_SUCCESS : AUDIT_EVENTS.AUTH.LOGIN_FAILED)
+      : AUDIT_EVENTS.AUTH.LOGOUT;
+
+    return AuditLogger.log({
       module: 'AUTH',
-      action: 'LOGIN',
+      action,
       userId,
-      description: `User login ${success ? 'successful' : 'failed'}`,
+      description,
       metadata: { success },
       ipAddress,
       userAgent,
@@ -48,10 +33,10 @@ export class AuditService {
   }
 
   /**
-   * Helper for CRUD operations
+   * Helper for generic CRUD operations
    */
-  static async logCrud(module: AuditModule, action: 'CREATE' | 'READ' | 'UPDATE' | 'DELETE', userId: string, description: string, resourceId?: string, metadata?: Record<string, any>): Promise<AuditLogEntry> {
-    return this.log({
+  static logCrud(module: AuditModule, action: 'CREATE' | 'READ' | 'UPDATE' | 'DELETE', userId: string, description: string, resourceId?: string, metadata?: Record<string, unknown>): AuditLogEntry {
+    return AuditLogger.log({
       module,
       action,
       userId,
@@ -63,8 +48,8 @@ export class AuditService {
   /**
    * Helper for Finance events
    */
-  static async logFinance(userId: string, action: AuditAction, description: string, amount?: number, metadata?: Record<string, any>): Promise<AuditLogEntry> {
-    return this.log({
+  static logFinance(userId: string, action: AuditAction, description: string, amount?: number, metadata?: Record<string, unknown>): AuditLogEntry {
+    return AuditLogger.log({
       module: 'FINANCE',
       action,
       userId,
@@ -74,36 +59,36 @@ export class AuditService {
   }
 
   /**
-   * Helper for Students events
+   * Helper for Assessment events
    */
-  static async logStudent(userId: string, action: AuditAction, description: string, studentId?: string, metadata?: Record<string, any>): Promise<AuditLogEntry> {
-    return this.log({
-      module: 'STUDENTS',
+  static logAssessment(userId: string, action: AuditAction, description: string, assessmentId?: string, metadata?: Record<string, unknown>): AuditLogEntry {
+    return AuditLogger.log({
+      module: 'ASSESSMENT',
       action,
       userId,
       description,
-      metadata: { ...metadata, studentId },
+      metadata: { ...metadata, assessmentId },
     });
   }
 
   /**
-   * Helper for Teachers events
+   * Helper for MyExam events
    */
-  static async logTeacher(userId: string, action: AuditAction, description: string, teacherId?: string, metadata?: Record<string, any>): Promise<AuditLogEntry> {
-    return this.log({
-      module: 'TEACHERS',
+  static logMyExam(userId: string, action: AuditAction, description: string, examId?: string, metadata?: Record<string, unknown>): AuditLogEntry {
+    return AuditLogger.log({
+      module: 'MYEXAM',
       action,
       userId,
       description,
-      metadata: { ...metadata, teacherId },
+      metadata: { ...metadata, examId },
     });
   }
 
   /**
    * Helper for AI events
    */
-  static async logAi(userId: string, action: 'GENERATE' | 'PROCESS', description: string, metadata?: Record<string, any>): Promise<AuditLogEntry> {
-    return this.log({
+  static logAi(userId: string, action: 'GENERATE' | 'PROCESS', description: string, metadata?: Record<string, unknown>): AuditLogEntry {
+    return AuditLogger.log({
       module: 'AI',
       action,
       userId,
@@ -113,9 +98,35 @@ export class AuditService {
   }
 
   /**
+   * Helper for Settings events
+   */
+  static logSettings(userId: string, action: AuditAction, description: string, metadata?: Record<string, unknown>): AuditLogEntry {
+    return AuditLogger.log({
+      module: 'SETTINGS',
+      action,
+      userId,
+      description,
+      metadata,
+    });
+  }
+
+  /**
+   * Helper for Permissions events
+   */
+  static logPermissions(userId: string, action: AuditAction, description: string, targetUserId?: string, metadata?: Record<string, unknown>): AuditLogEntry {
+    return AuditLogger.log({
+      module: 'PERMISSIONS',
+      action,
+      userId,
+      description,
+      metadata: { ...metadata, targetUserId },
+    });
+  }
+
+  /**
    * Retrieve all audit logs (for viewing/testing purposes)
    */
   static getLogs(): AuditLogEntry[] {
-    return [...auditLogsStorage];
+    return AuditLogger.getLogs();
   }
 }
