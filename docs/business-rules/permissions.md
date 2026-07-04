@@ -1,54 +1,86 @@
-# Permission Business Rules
+# Permission Management Business Rules
 
 ## Purpose
 
-Control authorization throughout Triple S.
+Permission Management defines how actions are granted inside Triple S.
+
+Permissions are independent from roles.
+
+Roles simply group permissions.
 
 ---
 
-## Owner
+# Core Concepts
 
-Super Admin
+Role
 
----
+↓
 
-## Primary Users
+Permission
 
-All authenticated users.
+↓
 
----
+Action
 
-## Business Goals
+↓
 
-- Centralize authorization.
-- Remove hardcoded role checks.
-- Support Feature Toggles.
+Resource
 
----
+Example:
 
-## Core Concepts
+Teacher
 
-- Roles
-- Permissions
-- Actions
-- Feature Toggles
+↓
 
----
+students.view
 
-## Key Business Rules
+↓
 
-- PermissionService is the single authorization source.
-- RoleGuard consumes PermissionService.
-- Super Admin always has unrestricted access.
-- Feature visibility follows FeatureService.
+View
+
+↓
+
+Student
 
 ---
 
-## Permissions
+# Permission Naming
 
-Every action must be validated.
+Permissions follow this format:
+
+resource.action
 
 Examples:
+
+students.view
+
+students.create
+
+students.update
+
+students.delete
+
+attendance.view
+
+attendance.take
+
+assessment.publish
+
+finance.payment.create
+
+reports.export
+
+myexam.package.create
+
+ai.generate
+
+settings.update
+
+---
+
+# Actions
+
+Standard actions include:
 
 - View
 - Create
@@ -56,19 +88,58 @@ Examples:
 - Delete
 - Approve
 - Publish
+- Export
+- Import
 - Generate AI
 
----
-
-## Related Modules
-
-All modules.
+Modules may define additional actions.
 
 ---
 
-## Future Enhancements
+# Permission Evaluation
 
-- Custom Roles
-- Temporary Permissions
-- Delegation
-- Permission Audit
+PermissionService evaluates permissions.
+
+UI components should never evaluate permissions directly.
+
+---
+
+# Feature Visibility
+
+A visible feature requires:
+
+Permission
+
+AND
+
+Feature Enabled
+
+---
+
+# Navigation
+
+NavigationService only displays features that pass permission evaluation.
+
+---
+
+# Reports
+
+Reports must respect the same permissions as their originating module.
+
+Example:
+
+A teacher without Finance permissions cannot access Finance Reports.
+
+---
+
+# Future Enhancements
+
+Permission Templates
+
+Permission Groups
+
+Inherited Permissions
+
+Temporary Permissions
+
+Permission Expiration
