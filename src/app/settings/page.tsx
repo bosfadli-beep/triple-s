@@ -3,6 +3,7 @@ import AppLayout from "@/components/layout/app-layout";
 import { PageContainer } from "@/components/shared/page-container";
 import { PageHeader } from "@/components/shared/page-header";
 import { RoleGuard } from "@/components/auth/role-guard";
+import { ROLES } from "@/lib/permissions/permission-constants";
 import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "@/components/ui/card";
 import Link from "next/link";
 import {
@@ -93,7 +94,7 @@ const SETTINGS_SECTIONS = [
 
 export default function SettingsDashboard() {
   return (
-    <RoleGuard allowedRoles={["Admin"]}>
+    <RoleGuard allowedRoles={[ROLES.SUPER_ADMIN]}>
       <AppLayout>
         <PageContainer>
           <PageHeader

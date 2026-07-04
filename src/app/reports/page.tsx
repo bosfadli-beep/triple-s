@@ -4,6 +4,7 @@ import { PageContainer } from "@/components/shared/page-container";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { RoleGuard } from "@/components/auth/role-guard";
+import { ROLES } from "@/lib/permissions/permission-constants";
 import Link from "next/link";
 import { MockReportsService } from "@/lib/services/mock-reports-service";
 
@@ -11,7 +12,7 @@ export default function ReportsPage() {
   const categories = MockReportsService.getReportCategories();
 
   return (
-    <RoleGuard allowedRoles={["Admin", "Principal", "Teacher"]}>
+    <RoleGuard allowedRoles={[ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.TEACHER]}>
       <AppLayout>
         <PageContainer>
           <PageHeader
