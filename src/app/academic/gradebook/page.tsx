@@ -14,13 +14,21 @@ type StudentGrade = {
   id: string;
   nis: string;
   full_name: string;
-  average: number;
-  finalScore: number;
+  categoryAverages: Record<string, number>;
+  average: number; // Unweighted average
+  finalScore: number; // Weighted final score
   letterGrade: string;
   predicate: string;
   passingStatus: boolean;
   ranking: number;
 };
+
+// Configuration for assessment categories and their weights.
+const CATEGORY_CONFIG = [
+  { name: 'Assessment Components', weight: 40 },
+  { name: 'Exam Results', weight: 40 },
+  { name: 'Manual Scores', weight: 20 },
+];
 
 export default function GradebookPage() {
   const [loading, setLoading] = useState(true);
@@ -32,6 +40,7 @@ export default function GradebookPage() {
   const [selectedSubject, setSelectedSubject] = useState("");
 
   const [grades, setGrades] = useState<StudentGrade[]>([]);
+  const [assessmentCategories] = useState<string[]>(CATEGORY_CONFIG.map(c => c.name));
 
   useEffect(() => {
     const loadRefs = async () => {
@@ -73,26 +82,44 @@ export default function GradebookPage() {
         }
 
         // Normally we'd fetch actual assessments and scores and calculate weighted averages.
-        // For the sake of UI/UX foundation, if tables might be missing, we simulate realistic grading data.
-
+        // For the sake of UI/UX foundation, if tables might be missing, we simulate realistic grading data
+        // reflecting Assessment Components, Exam Results, and Manual Scores.
         const processedGrades: StudentGrade[] = students.map(s => {
-          // Generate deterministic but pseudo-random scores based on student ID string length/chars
-          const pseudoRandom = (s.full_name.length * 7 + s.nis.charCodeAt(0)) % 40 + 60; // range ~60 to ~100
+          // Generate deterministic pseudo-random scores based on student string data
+          const baseScore = (s.full_name.length * 7 + s.nis.charCodeAt(0)) % 40 + 60; // range ~60 to ~100
+
+          const categoryAverages: Record<string, number> = {};
+          let weightedSum = 0;
+          let unweightedSum = 0;
+
+          CATEGORY_CONFIG.forEach((cat, index) => {
+             // add a slight variation for each category
+             const variation = (index * 5 - 2);
+             const catScore = Math.min(100, Math.max(0, baseScore + variation));
+             categoryAverages[cat.name] = catScore;
+
+             weightedSum += (catScore * cat.weight) / 100;
+             unweightedSum += catScore;
+          });
+
+          const finalScore = weightedSum;
+          const average = unweightedSum / CATEGORY_CONFIG.length;
 
           let letterGrade = 'D';
           let predicate = 'Kurang';
           let passing = false;
 
-          if (pseudoRandom >= 90) { letterGrade = 'A'; predicate = 'Sangat Baik'; passing = true; }
-          else if (pseudoRandom >= 80) { letterGrade = 'B'; predicate = 'Baik'; passing = true; }
-          else if (pseudoRandom >= 75) { letterGrade = 'C'; predicate = 'Cukup'; passing = true; }
+          if (finalScore >= 90) { letterGrade = 'A'; predicate = 'Sangat Baik'; passing = true; }
+          else if (finalScore >= 80) { letterGrade = 'B'; predicate = 'Baik'; passing = true; }
+          else if (finalScore >= 75) { letterGrade = 'C'; predicate = 'Cukup'; passing = true; }
 
           return {
             id: s.id,
             nis: s.nis,
             full_name: s.full_name,
-            average: pseudoRandom,
-            finalScore: pseudoRandom,
+            categoryAverages,
+            average,
+            finalScore,
             letterGrade,
             predicate,
             passingStatus: passing,
@@ -180,8 +207,17 @@ export default function GradebookPage() {
                   <th className="px-6 py-4 w-16 text-center">Rank</th>
                   <th className="px-6 py-4">NIS</th>
                   <th className="px-6 py-4">Student Name</th>
-                  <th className="px-6 py-4 text-center">Average</th>
-                  <th className="px-6 py-4 text-center">Final Score</th>
+                  {assessmentCategories.map(cat => (
+                    <th key={cat} className="px-6 py-4 text-center">
+                      <div className="flex flex-col items-center">
+                        <span>{cat}</span>
+                        <span className="text-[10px] font-normal mt-0.5 opacity-70">
+                          {CATEGORY_CONFIG.find(c => c.name === cat)?.weight}%
+                        </span>
+                      </div>
+                    </th>
+                  ))}
+                  <th className="px-6 py-4 text-center bg-slate-100">Final Score</th>
                   <th className="px-6 py-4 text-center">Grade</th>
                   <th className="px-6 py-4">Predicate</th>
                   <th className="px-6 py-4 text-center">Status</th>
@@ -190,14 +226,14 @@ export default function GradebookPage() {
               <tbody className="divide-y divide-slate-100 bg-white">
                 {loading ? (
                   <tr>
-                    <td colSpan={8} className="px-6 py-12 text-center">
+                    <td colSpan={7 + assessmentCategories.length} className="px-6 py-12 text-center">
                       <Loader2 className="w-8 h-8 animate-spin text-sd-primary mx-auto mb-2" />
                       <p className="text-slate-500">Calculating grades...</p>
                     </td>
                   </tr>
                 ) : !selectedClassroom || !selectedSubject ? (
                   <tr>
-                    <td colSpan={8} className="px-6 py-12">
+                    <td colSpan={7 + assessmentCategories.length} className="px-6 py-12">
                       <EmptyState
                         icon={BookOpen}
                         title="Select Classroom and Subject"
@@ -207,7 +243,7 @@ export default function GradebookPage() {
                   </tr>
                 ) : grades.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-6 py-12">
+                    <td colSpan={7 + assessmentCategories.length} className="px-6 py-12">
                       <EmptyState
                         icon={Calculator}
                         title="No data available"
@@ -225,8 +261,12 @@ export default function GradebookPage() {
                       </td>
                       <td className="px-6 py-3 font-mono text-slate-500">{grade.nis}</td>
                       <td className="px-6 py-3 font-medium text-slate-900">{grade.full_name}</td>
-                      <td className="px-6 py-3 text-center font-mono font-medium text-slate-600">{grade.average.toFixed(1)}</td>
-                      <td className="px-6 py-3 text-center font-mono font-bold text-slate-900 text-base">{grade.finalScore.toFixed(1)}</td>
+                      {assessmentCategories.map(cat => (
+                        <td key={cat} className="px-6 py-3 text-center font-mono text-slate-600">
+                          {grade.categoryAverages[cat]?.toFixed(1) || "-"}
+                        </td>
+                      ))}
+                      <td className="px-6 py-3 text-center font-mono font-bold text-slate-900 text-base bg-slate-50/50">{grade.finalScore.toFixed(1)}</td>
                       <td className="px-6 py-3 text-center">
                         <span className={`text-lg font-black ${grade.letterGrade === 'A' ? 'text-emerald-600' : grade.letterGrade === 'B' ? 'text-blue-600' : grade.letterGrade === 'C' ? 'text-amber-600' : 'text-red-600'}`}>
                           {grade.letterGrade}
