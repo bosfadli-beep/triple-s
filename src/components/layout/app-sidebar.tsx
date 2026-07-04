@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
@@ -13,7 +14,6 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  School,
   ChevronDown,
   Layers,
   Users,
@@ -38,8 +38,8 @@ export default function AppSidebar() {
       {/* Brand Header */}
       <div className="h-16 flex items-center justify-between px-6 border-b border-white/10 shrink-0 bg-white/5">
         <div className={`flex items-center gap-3 overflow-hidden transition-all duration-300 ${isCollapsed ? "justify-center w-full" : ""}`}>
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sd-accent to-[#b88c3a] flex items-center justify-center shrink-0 shadow-md">
-            <School className="w-5 h-5 text-white" />
+          <div className="w-8 h-8 flex items-center justify-center shrink-0 relative">
+            <Image src="/logo.png" alt="SD Presiden Logo" fill className="object-contain" sizes="32px" />
           </div>
           {!isCollapsed && (
             <div className="flex flex-col whitespace-nowrap animate-in fade-in duration-300">
