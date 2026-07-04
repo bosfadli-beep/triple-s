@@ -32,3 +32,46 @@ Before implementing any feature:
 1. Read the database documentation.
 2. Read the business rules.
 3. Never assume the schema.
+
+## Mandatory Read Order
+
+Before implementing any feature, every AI assistant MUST follow this exact order:
+
+1. Read PROJECT_RULES.md
+2. Read docs/database/README.md
+3. Read docs/database/database-schema-2026-07-04.csv
+4. Read relevant Business Rules
+5. Read the existing implementation
+6. Only then modify code.
+
+Never skip this sequence.
+
+## Forbidden Sources
+
+The following files MUST NOT be used to infer the current database schema:
+
+- supabase/migrations/*
+- historical SQL files
+- previous pull requests
+- application code
+- comments inside source files
+
+These files may be outdated.
+
+The production database documentation always overrides them.
+
+## Conflict Resolution
+
+If two sources disagree:
+
+Production Database Documentation
+        >
+Business Rules
+        >
+Existing Code
+        >
+Historical Migration Files
+
+Always follow the highest-priority source.
+
+Never attempt to reconcile conflicts by inventing new columns or changing the database.
