@@ -1,16 +1,23 @@
-# Parent Portal
+# Parent Portal Module
+
+## Purpose
+Access for parents/guardians.
 
 ## Scope
+- Student progress
+- Fee status
 
-- Student Progress
-- Attendance
-- Billing
-- Announcements
-- Report Cards
-- Exam Results
+## Primary Users
+- Parents
 
-## Future
+## Dependencies
+- Database Schema (`docs/database/database-schema-2026-07-04.csv`)
+- Project Rules (`docs/PROJECT_RULES.md`)
 
-- AI Chat
-- Permission Letter
-- Consultation Booking
+## Business Rules
+- Must follow the established business rules for Parent Portal Module.
+- Adhere to the single source of truth constraints defined in `PROJECT_RULES.md`.
+
+## Related Documents
+- `docs/ARCHITECTURE.md`
+- `docs/DOCUMENTATION_INDEX.md`
