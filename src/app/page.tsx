@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { supabase } from "@/lib/supabase-client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { School, Mail, Lock, ArrowRight, Loader as Loader2 } from "lucide-react";
+import { Mail, Lock, ArrowRight, Loader as Loader2 } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -49,8 +50,8 @@ export default function LoginPage() {
 
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-12">
-            <div className="w-10 h-10 rounded-xl bg-sd-accent flex items-center justify-center">
-              <School className="w-6 h-6 text-sd-primary" />
+            <div className="w-12 h-12 flex items-center justify-center relative">
+              <Image src="/logo.png" alt="SD Presiden Logo" fill className="object-contain" sizes="48px" />
             </div>
             <div>
               <h1 className="text-2xl font-bold tracking-tight">Triple S</h1>
@@ -79,8 +80,8 @@ export default function LoginPage() {
       <div className="flex-1 flex items-center justify-center p-8 relative">
         {/* Mobile Header (visible only on small screens) */}
         <div className="absolute top-8 left-8 flex items-center gap-3 lg:hidden">
-            <div className="w-8 h-8 rounded-lg bg-sd-primary flex items-center justify-center">
-              <School className="w-5 h-5 text-white" />
+            <div className="w-8 h-8 flex items-center justify-center relative">
+              <Image src="/logo.png" alt="SD Presiden Logo" fill className="object-contain" sizes="32px" />
             </div>
             <div>
               <h1 className="text-lg font-bold text-sd-primary">Triple S</h1>
