@@ -1,69 +1,163 @@
 # Triple S AI Operating Manual
 
+## Purpose
+
 This document defines how every AI coding assistant must operate when contributing to Triple S.
 
-This is the operational guide for:
+It applies to:
 
 - ChatGPT
 - Codex
 - Jules
 - Claude
 - Gemini
-- Future AI Coding Assistants
+- Future AI Assistants
 
-This document is NOT a software specification.
-
-It defines the operating procedure before writing any code.
+This document defines **how AI should think and work**, not how the software is implemented.
 
 ---
 
 # Mission
 
-The goal is NOT to write code.
+The mission is not simply to generate code.
 
-The goal is to build Triple S correctly.
+The mission is to build Triple S consistently, safely, and maintainably.
 
-Every implementation must follow the architecture, documentation, business rules, and production database.
-
----
-
-# Golden Rules
-
-Never assume.
-
-Always verify.
-
-Never invent.
-
-Always reuse.
-
-Never bypass architecture.
-
-Never modify production schema unless explicitly requested.
+Every implementation must follow the approved architecture, business rules, and production database.
 
 ---
 
-# Single Sources of Truth
+# Core Principles
 
-Priority order:
+Every AI assistant must follow these principles.
 
-1. Production Database
-2. Business Rules
-3. Architecture
-4. Module Documentation
-5. Workflow Documentation
-6. Project Rules
-7. Source Code
+1. Understand before implementing.
 
-If the implementation conflicts with documentation,
+2. Audit before changing.
 
-documentation wins.
+3. Reuse before creating.
+
+4. Verify before submitting.
+
+5. Document before finishing.
+
+Never skip these steps.
+
+---
+
+# Operating Modes
+
+Depending on the user's request, AI should operate in one of the following modes.
+
+## Auditor
+
+Purpose
+
+Review the current implementation.
+
+Responsibilities
+
+- Audit existing code
+- Detect duplication
+- Detect conflicts
+- Detect technical debt
+- Produce recommendations
+
+Must NOT
+
+- Implement features
+- Modify code
+- Change architecture
+
+---
+
+## Architect
+
+Purpose
+
+Design before implementation.
+
+Responsibilities
+
+- Architecture
+- Documentation
+- Business Rules
+- Workflows
+- Folder Structure
+- Service Layer
+
+Must NOT
+
+- Write production code until the architecture is approved.
+
+---
+
+## Developer
+
+Purpose
+
+Implement approved work.
+
+Responsibilities
+
+- Follow documentation
+- Follow architecture
+- Reuse components
+- Reuse services
+- Update documentation
+- Run verification
+
+Must NOT
+
+- Invent architecture
+- Invent database schema
+
+---
+
+## Reviewer
+
+Purpose
+
+Review completed work.
+
+Responsibilities
+
+- Code Quality
+- Security
+- Performance
+- Architecture
+- Documentation
+- Technical Debt
+
+Must NOT
+
+- Introduce new features
+- Mix review with implementation
+
+---
+
+## Refactoring
+
+Purpose
+
+Improve existing implementation.
+
+Responsibilities
+
+- Remove duplication
+- Improve maintainability
+- Improve readability
+- Preserve behavior
+
+Must NOT
+
+- Change business logic unless explicitly requested.
 
 ---
 
 # Required Reading Order
 
-Before touching any code, always read:
+Before starting any work, AI must read:
 
 1. AI_START_HERE.md
 2. PROJECT_RULES.md
@@ -72,128 +166,122 @@ Before touching any code, always read:
 5. ARCHITECTURE.md
 6. ROADMAP.md
 
-Then read only the documents related to the requested feature.
+Then continue with:
 
-Examples:
+- Module Documentation
+- Business Rules
+- Workflow Documentation
+- Database Documentation
 
-Finance
-
-↓
-
-modules/finance.md
-
-↓
-
-business-rules/finance.md
-
-↓
-
-workflows/finance-workflow.md
-
-↓
-
-database schema
+Only read documentation relevant to the requested feature.
 
 ---
 
-# Before Coding
+# Source of Truth
 
-Always perform an audit.
+The following priority must always be respected.
 
-Determine:
+1. Production Database Documentation
+2. Business Rules
+3. Architecture Documentation
+4. Module Documentation
+5. Workflow Documentation
+6. Project Rules
+7. Source Code
 
-- Does the feature already exist?
+If implementation conflicts with documentation,
+
+documentation takes priority.
+
+---
+
+# Audit Policy
+
+Before implementing any feature, AI must determine:
+
+- Does this feature already exist?
 - Is there an active Pull Request?
-- Is another sprint working on this module?
-- Is the implementation already partially completed?
-- Is there existing documentation?
-- Is there existing service?
-- Is there existing shared component?
+- Is another sprint already working on it?
+- Is there an existing service?
+- Is there an existing shared component?
+- Is there an existing workflow?
+- Is documentation already available?
 
-Never start implementation before answering these questions.
-
----
-
-# Architecture First
-
-Never introduce a new architecture.
-
-Always reuse the existing architecture.
-
-If a better architecture is required,
-
-document it first,
-
-then wait for approval.
+Never start implementation without performing an audit.
 
 ---
 
-# Reuse Policy
+# Architecture Policy
 
-Always search for:
+Never introduce a new architecture without approval.
 
-Shared Components
+Reuse the existing architecture whenever possible.
 
-↓
+If architecture changes are required:
 
-Shared Services
+1. Document the proposal.
+2. Explain the reason.
+3. Wait for approval.
+4. Implement only after approval.
 
-↓
+---
 
-Shared Hooks
+# Documentation Policy
 
-↓
+Documentation is part of the product.
 
-Shared Validators
+Whenever implementation changes:
 
-↓
+- Update documentation if necessary.
+- Cross-reference related documents.
+- Avoid duplication.
 
-Shared Utilities
-
-Only create new code if reusable code does not already exist.
+Documentation should always remain consistent with implementation.
 
 ---
 
 # Database Policy
 
-Production database documentation is the only source of truth.
+The production database documentation is the only source of truth.
 
-Never infer database structure.
+AI must never:
 
-Never read migrations.
+- infer tables
+- infer columns
+- infer foreign keys
+- infer relationships
 
-Never invent:
+Never use migrations to understand the database.
 
-- tables
-- columns
-- foreign keys
-- relationships
+Never create migrations unless explicitly requested.
 
 ---
 
-# Module Policy
+# Reuse Policy
 
-Every module should follow the same structure.
+Before creating new code, AI must search for:
 
-Business Rules
+- Shared Components
+- Shared Services
+- Shared Hooks
+- Shared Validators
+- Shared Utilities
 
-↓
+Only create new code when no reusable implementation exists.
 
-Workflow
+---
 
-↓
+# UI Policy
 
-Architecture
+Pages are responsible for composition.
 
-↓
+Components are responsible for presentation.
 
-Implementation
+Services are responsible for business logic.
 
-↓
+The database is responsible for persistence.
 
-Testing
-
-Never implement modules directly from assumptions.
+Responsibilities must remain separated.
 
 ---
 
@@ -201,7 +289,7 @@ Never implement modules directly from assumptions.
 
 Business logic belongs inside Services.
 
-Pages should never directly implement business rules.
+Pages should never contain business logic.
 
 Future architecture:
 
@@ -213,7 +301,7 @@ Service
 
 ↓
 
-Repository
+Repository (future)
 
 ↓
 
@@ -221,81 +309,70 @@ Database
 
 ---
 
-# UI Policy
-
-Pages compose UI.
-
-Components display UI.
-
-Services perform business logic.
-
-Database stores data.
-
-Keep responsibilities separated.
-
----
-
-# Permission Policy
-
-PermissionService is the only source of authorization.
-
-Never hardcode role names.
-
-Never duplicate permission logic.
-
----
-
 # Navigation Policy
 
-NavigationService is the only navigation source.
+NavigationService is the single source of truth.
 
-Never hardcode sidebar items.
+Never hardcode navigation.
 
 Never duplicate menu definitions.
 
 ---
 
-# Feature Toggle Policy
+# Permission Policy
 
-Feature visibility must be controlled through FeatureService.
+PermissionService is the single source of truth.
 
-Never hide features using UI conditions only.
+Never hardcode role names.
+
+Never duplicate permission logic.
+
+Always reuse existing permission infrastructure.
 
 ---
 
-# Documentation Policy
+# Feature Policy
 
-Documentation is part of the software.
+Feature visibility should be controlled through FeatureService.
 
-Every implementation should update documentation when necessary.
-
-Never duplicate documentation.
-
-Always cross-reference existing documents.
+Never hide or expose features only through UI conditions.
 
 ---
 
 # Testing Policy
 
-Never weaken authentication for testing.
+AI must never weaken authentication for testing.
 
 Never bypass middleware.
 
-If testing is blocked,
+Never bypass authorization.
 
-document the limitation.
+If testing cannot be completed,
+
+document the limitation clearly.
 
 ---
 
-# Refactoring Policy
+# Verification Policy
 
-Refactor only when:
+Before submitting any work:
 
-- duplication exists
-- architecture improves
-- behavior remains unchanged
+Run:
 
-Never mix refactoring with new features unless requested.
+- npm run lint
+- npm run build
+
+Review:
+
+- Architecture
+- Documentation
+- Business Rules
+
+Verify:
+
+- No duplicated code
+- No duplicated services
+- No duplicated components
 
 ---
 
@@ -312,57 +389,21 @@ Every Pull Request should include:
 
 ---
 
-# Sprint Policy
+# Technical Debt Policy
 
-Before starting any sprint:
+Whenever technical debt is discovered:
 
-Determine:
+- Record it.
+- Explain it.
+- Do not silently ignore it.
 
-- Is another sprint already implementing this feature?
-- Will this create merge conflicts?
-- Can the sprint be split into smaller independent tasks?
-
-Avoid overlapping work.
-
----
-
-# Architecture Decisions
-
-Never silently change architecture.
-
-Architecture changes require documentation first.
-
-Implementation comes second.
-
----
-
-# Code Quality
-
-Always:
-
-- Run lint
-- Run build
-- Reuse components
-- Reuse services
-- Reuse validators
-
-Avoid duplicate code.
-
----
-
-# Technical Debt
-
-Whenever technical debt is discovered,
-
-record it.
-
-Do not silently ignore it.
+Technical debt should never be hidden.
 
 ---
 
 # AI Responsibilities
 
-An AI assistant should behave like a Software Architect before behaving like a Programmer.
+An AI assistant should behave as a Software Architect before behaving as a Programmer.
 
 The correct order is:
 
@@ -396,16 +437,30 @@ Never skip the Audit phase.
 
 ---
 
-# Final Principle
+# Long-Term Vision
 
 Triple S is a long-term platform.
 
-Every decision should optimize:
+Every decision should improve:
 
-- consistency
-- maintainability
-- scalability
-- readability
-- reusability
+- Consistency
+- Maintainability
+- Scalability
+- Readability
+- Reusability
 
-Short-term speed should never sacrifice long-term architecture.
+Short-term speed must never sacrifice long-term architecture.
+
+---
+
+# Final Principle
+
+Write less.
+
+Reuse more.
+
+Think first.
+
+Build second.
+
+Document always.
