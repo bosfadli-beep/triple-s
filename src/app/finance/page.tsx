@@ -4,12 +4,13 @@ import { PageContainer } from "@/components/shared/page-container";
 import { PageHeader } from "@/components/shared/page-header";
 import { Wallet, Receipt, CreditCard } from "lucide-react";
 import { RoleGuard } from "@/components/auth/role-guard";
+import { ROLES } from "@/lib/permissions/permission-constants";
 import Link from "next/link";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
 export default function FinancePage() {
   return (
-    <RoleGuard allowedRoles={["Admin", "Principal", "Finance"]}>
+    <RoleGuard allowedRoles={[ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.FINANCE]}>
       <AppLayout>
         <PageContainer>
           <PageHeader

@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { toastService } from "@/lib/errors/toast-service";
 import { CheckCircle, XCircle, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ROLES } from "@/lib/permissions/permission-constants";
 
 interface PaymentDetailsPageProps {
   params: Promise<{ id: string }>;
@@ -38,7 +39,7 @@ export default function PaymentDetailsPage({ params }: PaymentDetailsPageProps) 
 
   if (isLoading) {
     return (
-      <RoleGuard allowedRoles={["Admin", "Principal", "Finance"]}>
+      <RoleGuard allowedRoles={[ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.FINANCE]}>
         <AppLayout>
           <PageContainer>
             <div className="py-12 text-center text-slate-500">Loading details...</div>
@@ -50,7 +51,7 @@ export default function PaymentDetailsPage({ params }: PaymentDetailsPageProps) 
 
   if (!payment) {
     return (
-      <RoleGuard allowedRoles={["Admin", "Principal", "Finance"]}>
+      <RoleGuard allowedRoles={[ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.FINANCE]}>
         <AppLayout>
           <PageContainer>
             <div className="py-12 text-center text-red-500">Payment transaction not found.</div>
@@ -61,7 +62,7 @@ export default function PaymentDetailsPage({ params }: PaymentDetailsPageProps) 
   }
 
   return (
-    <RoleGuard allowedRoles={["Admin", "Principal", "Finance"]}>
+    <RoleGuard allowedRoles={[ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.FINANCE]}>
       <AppLayout>
         <PageContainer>
           <PageHeader

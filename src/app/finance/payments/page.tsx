@@ -13,6 +13,7 @@ import { Plus, CheckCircle, XCircle } from "lucide-react";
 import { FinanceService } from "@/lib/finance/services/finance-service";
 import { PaymentTransaction } from "@/lib/finance/types/finance-types";
 import { toastService } from "@/lib/errors/toast-service";
+import { ROLES } from "@/lib/permissions/permission-constants";
 
 export default function PaymentHistoryPage() {
   const [payments, setPayments] = useState<PaymentTransaction[]>([]);
@@ -47,7 +48,7 @@ export default function PaymentHistoryPage() {
   const headers = ["Receipt No.", "Date", "Student", "Amount", "Method", "Status", "Actions"];
 
   return (
-    <RoleGuard allowedRoles={["Admin", "Principal", "Finance"]}>
+    <RoleGuard allowedRoles={[ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.FINANCE]}>
       <AppLayout>
         <PageContainer>
           <PageHeader
