@@ -1,21 +1,23 @@
 # Settings Module
 
 ## Purpose
+Global configuration.
 
-Central configuration for the entire system.
-
-## Sections
-
-- General
-- Academic
-- Finance
-- AI
-- MyExam
-- Security
+## Scope
+- Academic year setup
 - Integrations
 
-## Notes
+## Primary Users
+- System Admins
 
-Settings should never contain business logic.
+## Dependencies
+- Database Schema (`docs/database/database-schema-2026-07-04.csv`)
+- Project Rules (`docs/PROJECT_RULES.md`)
 
-Only configuration.
+## Business Rules
+- Must follow the established business rules for Settings Module.
+- Adhere to the single source of truth constraints defined in `PROJECT_RULES.md`.
+
+## Related Documents
+- `docs/ARCHITECTURE.md`
+- `docs/DOCUMENTATION_INDEX.md`

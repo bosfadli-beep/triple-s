@@ -1,28 +1,23 @@
 # Finance Module
 
 ## Purpose
-
-Manage all school financial transactions.
+Managing school fees and payments.
 
 ## Scope
+- Invoicing
+- Receipts
 
-- Billing
-- Payment
-- Discounts
-- Penalties
-- Payment Categories
-- Financial Reports
+## Primary Users
+- Finance Staff
 
-## Future
+## Dependencies
+- Database Schema (`docs/database/database-schema-2026-07-04.csv`)
+- Project Rules (`docs/PROJECT_RULES.md`)
 
-- Virtual Account
-- QRIS
-- Bank Synchronization
-- WhatsApp Reminder
-- AI Payment Analysis
+## Business Rules
+- Must follow the established business rules for Finance Module.
+- Adhere to the single source of truth constraints defined in `PROJECT_RULES.md`.
 
-## Depends On
-
-- Students
-- Parent Portal
-- Notification Service
+## Related Documents
+- `docs/ARCHITECTURE.md`
+- `docs/DOCUMENTATION_INDEX.md`
