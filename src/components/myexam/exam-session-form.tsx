@@ -13,6 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { format } from "date-fns";
 import { MyExamService } from "@/lib/services/myexam-service";
+import { ExamPackage, ExamSession } from "@/lib/services/myexam-types";
 
 const formSchema = z.object({
   id: z.string().optional(),
@@ -27,16 +28,14 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 interface ExamSessionFormProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  initialData?: any;
+  initialData?: ExamSession;
   isEdit?: boolean;
 }
 
 export default function ExamSessionForm({ initialData, isEdit = false }: ExamSessionFormProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [packages, setPackages] = useState<any[]>([]);
+  const [packages, setPackages] = useState<ExamPackage[]>([]);
 
   useEffect(() => {
     const fetchPackages = async () => {

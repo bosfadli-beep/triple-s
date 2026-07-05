@@ -10,18 +10,14 @@ import { Pagination } from "@/components/shared/pagination";
 import { Circle as HelpCircle } from "lucide-react";
 import { format } from "date-fns";
 import { MyExamService } from "@/lib/services/myexam-service";
+import { ExamSession, ExamPackage } from "@/lib/services/myexam-types";
 import { Skeleton } from "@/components/ui/skeleton";
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Session = any;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Package = any;
 
 const HEADERS = ["Session Name", "Exam Package", "Type", "Schedule", "Status", "Actions"];
 
 export default function ExamSessionsTable() {
-  const [sessions, setSessions] = useState<Session[]>([]);
-  const [packages, setPackages] = useState<Package[]>([]);
+  const [sessions, setSessions] = useState<ExamSession[]>([]);
+  const [packages, setPackages] = useState<ExamPackage[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);

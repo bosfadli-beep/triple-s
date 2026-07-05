@@ -7,14 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Checkbox } from "@/components/ui/checkbox";
 import { FilterToolbar } from "@/components/shared/filter-toolbar";
 import { MyExamService } from "@/lib/services/myexam-service";
+import { ExamSessionStudent } from "@/lib/services/myexam-types";
 import { Skeleton } from "@/components/ui/skeleton";
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Student = any;
 
 export default function AssignStudentsForm({ sessionId }: { sessionId: string }) {
   const router = useRouter();
-  const [students, setStudents] = useState<Student[]>([]);
+  const [students, setStudents] = useState<ExamSessionStudent[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   // Pre-select some students to simulate existing assignments
@@ -22,18 +20,24 @@ export default function AssignStudentsForm({ sessionId }: { sessionId: string })
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    let isMounted = true;
     const fetchStudents = async () => {
       setLoading(true);
       try {
         const data = await MyExamService.getStudents();
-        setStudents(data);
+        if (isMounted) {
+          setStudents(data);
+        }
       } catch (error) {
         console.error(error);
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
     fetchStudents();
+    return () => { isMounted = false; };
   }, []);
 
   const filteredStudents = students.filter(s =>

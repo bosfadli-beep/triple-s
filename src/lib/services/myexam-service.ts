@@ -1,5 +1,8 @@
 import { MockMyExamService } from './mock-myexam-service';
 
+import { ExamSession } from "./myexam-types";
+
+
 export const MyExamService = {
   getPackages: async () => {
     return MockMyExamService.getPackages();
@@ -17,8 +20,8 @@ export const MyExamService = {
     return MockMyExamService.toggleSessionStatus(id, currentStatus);
   },
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  saveSession: async (data: any) => {
+
+  saveSession: async (data: Partial<ExamSession>) => {
     return MockMyExamService.saveSession(data);
   },
 

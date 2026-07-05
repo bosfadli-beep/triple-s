@@ -1,9 +1,11 @@
-const MOCK_PACKAGES = [
+import { ExamPackage, ExamSession, ExamSessionStudent } from "./myexam-types";
+
+const MOCK_PACKAGES: ExamPackage[] = [
   { id: "pkg-1", title: "Midterm Math Exam" },
   { id: "pkg-2", title: "Final English Exam" }
 ];
 
-let MOCK_SESSIONS = [
+let MOCK_SESSIONS: ExamSession[] = [
   {
     id: "sess-1",
     exam_package_id: "pkg-1",
@@ -24,7 +26,7 @@ let MOCK_SESSIONS = [
   }
 ];
 
-const MOCK_STUDENTS = [
+const MOCK_STUDENTS: ExamSessionStudent[] = [
   { id: "stu-1", nis: "2023001", full_name: "Ahmad Rizki", current_classroom_name: "Grade 5A" },
   { id: "stu-2", nis: "2023002", full_name: "Budi Santoso", current_classroom_name: "Grade 5A" },
   { id: "stu-3", nis: "2023003", full_name: "Citra Kirana", current_classroom_name: "Grade 5B" },
@@ -52,21 +54,27 @@ export const MockMyExamService = {
     return true;
   },
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  saveSession: async (data: any) => {
+
+  saveSession: async (data: Partial<ExamSession>) => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { id, ...rest } = data;
-    const newSession = {
-       id: data.id || `sess-${Date.now()}`,
-       ...rest
-    };
 
     if (data.id) {
        MOCK_SESSIONS = MOCK_SESSIONS.map(s => s.id === data.id ? { ...s, ...rest } : s);
+       return MOCK_SESSIONS.find(s => s.id === data.id)!;
     } else {
+       const newSession = {
+         id: `sess-${Date.now()}`,
+         exam_package_id: data.exam_package_id!,
+         session_name: data.session_name!,
+         session_type: data.session_type!,
+         start_at: data.start_at!,
+         end_at: data.end_at!,
+         is_active: data.is_active || false,
+       };
        MOCK_SESSIONS.push(newSession);
+       return newSession;
     }
-    return newSession;
   },
 
   getStudents: async () => {
