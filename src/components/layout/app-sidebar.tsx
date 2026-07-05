@@ -31,7 +31,7 @@ export default function AppSidebar() {
 
   return (
     <aside
-      className={`bg-sd-primary text-white h-screen transition-all duration-300 ease-in-out flex flex-col border-r border-white/10 shrink-0 z-20 shadow-xl ${
+      className={`bg-sd-primary text-white h-screen transition-all duration-300 ease-in-out flex flex-col border-r border-white/10 shrink-0 relative z-20 shadow-xl ${
         isCollapsed ? "w-20" : "w-64"
       }`}
     >

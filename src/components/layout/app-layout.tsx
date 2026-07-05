@@ -82,7 +82,7 @@ export default function AppLayout({
     <div className="flex h-screen overflow-hidden bg-sd-background">
       <AppSidebar />
 
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative z-0">
         {/* Topbar */}
         <header className="h-16 bg-white border-b border-sd-border flex items-center justify-between px-6 md:px-8 shrink-0 z-10 sticky top-0 shadow-sm shadow-slate-100/50">
           <div className="flex items-center gap-4 flex-1">
