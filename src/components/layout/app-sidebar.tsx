@@ -18,223 +18,147 @@ import {
   Layers,
   Users,
   BookMarked,
-  DoorOpen
+  DoorOpen,
+  Sparkles,
+  BookOpenCheck,
+  UserCog
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { NavigationService } from "@/lib/navigation/navigation-service";
+import { supabase } from "@/lib/supabase-client";
+import { Role } from "@/lib/permissions/permission-types";
 
 export default function AppSidebar() {
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [academicOpen, setAcademicOpen] = useState(true);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const [userRole, setUserRole] = useState<Role | undefined>(undefined);
 
-  const isAcademicActive = pathname.startsWith("/academic");
+  useEffect(() => {
+    async function fetchRole() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data: rolesData } = await supabase
+          .from("user_roles")
+          .select("roles(role_name)")
+          .eq("user_id", user.id)
+          .single();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        if (rolesData && rolesData.roles && (rolesData.roles as any).role_name) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          setUserRole((rolesData.roles as any).role_name as Role);
+        }
+      }
+    }
+    fetchRole();
+  }, []);
+
+  const sidebarItems = NavigationService.getSidebar(userRole);
+
+  const toggleGroup = (id: string) => {
+    if (isCollapsed) setIsCollapsed(false);
+    setOpenGroups(prev => ({...prev, [id]: !prev[id]}));
+  };
+
+  const resolveIcon = (iconName?: string) => {
+     if (!iconName) return BookOpen;
+     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     const icons: Record<string, any> = {
+        LayoutDashboard, GraduationCap, BookOpen, CalendarDays, FileEdit, BarChart3, Wallet, Settings, Layers, Users, BookMarked, DoorOpen, Sparkles, BookOpenCheck, UserCog
+     };
+     return icons[iconName] || BookOpen;
+  };
 
   return (
     <aside
-      className={`bg-sd-primary text-white h-screen transition-all duration-300 ease-in-out flex flex-col border-r border-white/10 shrink-0 z-20 shadow-xl ${
-        isCollapsed ? "w-20" : "w-64"
+      className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-sd-navy text-white transition-all duration-300 ease-in-out border-r border-white/10 shadow-2xl ${
+        isCollapsed ? "w-[72px]" : "w-64"
       }`}
     >
-      {/* Brand Header */}
-      <div className="h-16 flex items-center justify-between px-6 border-b border-white/10 shrink-0 bg-white/5">
-        <div className={`flex items-center gap-3 overflow-hidden transition-all duration-300 ${isCollapsed ? "justify-center w-full" : ""}`}>
-          <div className="w-8 h-8 flex items-center justify-center shrink-0 relative">
-            <Image src="/logo.png" alt="SD Presiden Logo" fill className="object-contain" sizes="32px" />
+      <div className="h-16 flex items-center px-4 border-b border-white/10 shrink-0 bg-white/5 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-sd-navy to-sd-navy-light opacity-50"></div>
+        <div className={`flex items-center gap-3 relative z-10 transition-all duration-300 w-full ${isCollapsed ? "justify-center" : ""}`}>
+          <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0 border border-white/20 shadow-inner">
+             <Image src="/school-logo.png" alt="SD Presiden" width={24} height={24} className="opacity-90" />
           </div>
           {!isCollapsed && (
-            <div className="flex flex-col whitespace-nowrap animate-in fade-in duration-300">
-              <span className="font-bold text-lg leading-none tracking-tight">Triple S</span>
-              <span className="text-[10px] text-white/60 font-semibold uppercase tracking-wider mt-0.5">SD Presiden</span>
+            <div className="flex flex-col min-w-0">
+              <span className="font-bold text-sm leading-tight text-white tracking-wide truncate">SD PRESIDEN</span>
+              <span className="text-[10px] text-sd-gold font-medium tracking-wider uppercase truncate">Smart School</span>
             </div>
           )}
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto py-6 px-3 custom-scrollbar space-y-6">
+      <div className="flex-1 overflow-y-auto py-4 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent flex flex-col gap-6">
 
-        {/* Main Section */}
-        <div>
-          {!isCollapsed && (
-            <div className="px-3 mb-3 text-xs font-bold text-white/40 uppercase tracking-widest">
-              Overview
-            </div>
-          )}
-          <nav className="space-y-1">
-            <Link
-              href="/dashboard"
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all group ${
-                pathname === "/dashboard"
-                  ? "bg-sd-accent/20 text-sd-accent"
-                  : "text-white/70 hover:bg-white/10 hover:text-white"
-              }`}
-              title={isCollapsed ? "Dashboard" : undefined}
-            >
-              <LayoutDashboard className={`w-5 h-5 shrink-0 transition-colors ${pathname === "/dashboard" ? "text-sd-accent" : "text-white/50 group-hover:text-white"}`} />
-              {!isCollapsed && <span className="font-medium text-sm">Dashboard</span>}
-            </Link>
-          </nav>
+        <div className="px-3 mb-3 text-xs font-bold text-white/40 uppercase tracking-widest">
+          {!isCollapsed && "Navigation"}
         </div>
-
-        {/* Management Section */}
-        <div>
-          {!isCollapsed && (
-            <div className="px-3 mb-3 text-xs font-bold text-white/40 uppercase tracking-widest mt-6">
-              Management
-            </div>
-          )}
-          <nav className="space-y-1">
-            {/* Academic Collapsible */}
-            <div>
-              <button
-                onClick={() => {
-                  if (isCollapsed) setIsCollapsed(false);
-                  setAcademicOpen(!academicOpen);
-                }}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all group ${
-                  isAcademicActive && !academicOpen && !isCollapsed
-                    ? "bg-white/10 text-white"
-                    : "text-white/70 hover:bg-white/10 hover:text-white"
-                }`}
-                title={isCollapsed ? "Academic" : undefined}
-              >
-                <div className="flex items-center gap-3">
-                  <BookOpen className={`w-5 h-5 shrink-0 transition-colors ${isAcademicActive ? "text-white" : "text-white/50 group-hover:text-white"}`} />
-                  {!isCollapsed && <span className="font-medium text-sm">Academic</span>}
-                </div>
-                {!isCollapsed && (
-                  <ChevronDown className={`w-4 h-4 transition-transform duration-200 text-white/40 ${academicOpen ? "rotate-180" : ""}`} />
-                )}
-              </button>
-
-              <div className={`overflow-hidden transition-all duration-300 ease-in-out ${academicOpen && !isCollapsed ? "max-h-64 opacity-100" : "max-h-0 opacity-0"}`}>
-                <div className="pl-11 pr-3 py-2 space-y-1 relative before:absolute before:left-6 before:top-2 before:bottom-2 before:w-px before:bg-white/10">
+        <nav className="space-y-1">
+          {sidebarItems.map(item => {
+             const Icon = resolveIcon(item.icon);
+             if (item.children && item.children.length > 0) {
+                const isOpen = openGroups[item.id] || false;
+                const isActive = pathname.startsWith(item.href || `/${item.id}`);
+                return (
+                  <div key={item.id}>
+                    <button
+                      onClick={() => toggleGroup(item.id)}
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all group ${
+                        isActive && !isOpen && !isCollapsed
+                          ? "bg-white/10 text-white"
+                          : "text-white/70 hover:bg-white/10 hover:text-white"
+                      }`}
+                      title={isCollapsed ? item.title : undefined}
+                    >
+                      <div className="flex items-center gap-3">
+                        <Icon className={`w-5 h-5 shrink-0 transition-colors ${isActive ? "text-white" : "text-white/50 group-hover:text-white"}`} />
+                        {!isCollapsed && <span className="font-medium text-sm">{item.title}</span>}
+                      </div>
+                      {!isCollapsed && (
+                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 text-white/40 ${isOpen ? "rotate-180" : ""}`} />
+                      )}
+                    </button>
+                    <div className={`overflow-hidden transition-all duration-300 ease-in-out ${isOpen && !isCollapsed ? "max-h-96 opacity-100" : "max-h-0 opacity-0"}`}>
+                      <div className="pl-11 pr-3 py-2 space-y-1 relative before:absolute before:left-6 before:top-2 before:bottom-2 before:w-px before:bg-white/10">
+                        {item.children.map(child => {
+                           const isChildActive = pathname === child.href || pathname.startsWith(child.href + '/');
+                           return (
+                             <Link
+                               key={child.id}
+                               href={child.href || "#"}
+                               className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-all ${
+                                 isChildActive ? "bg-white/15 text-white font-medium shadow-sm" : "text-white/60 hover:text-white hover:bg-white/5"
+                               }`}
+                             >
+                               {child.title}
+                             </Link>
+                           );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                );
+             } else {
+                return (
                   <Link
-                    href="/academic/levels"
-                    className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-all ${
-                      pathname.startsWith("/academic/levels") ? "bg-white/15 text-white font-medium shadow-sm" : "text-white/60 hover:text-white hover:bg-white/5"
+                    key={item.id}
+                    href={item.href || "#"}
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all group ${
+                      pathname === item.href || pathname.startsWith(item.href + '/')
+                        ? "bg-white/15 text-white shadow-sm"
+                        : "text-white/70 hover:bg-white/10 hover:text-white"
                     }`}
+                    title={isCollapsed ? item.title : undefined}
                   >
-                    <Layers className="w-4 h-4" /> Levels
+                    <Icon className={`w-5 h-5 shrink-0 transition-colors ${pathname === item.href || pathname.startsWith(item.href + '/') ? "text-white" : "text-white/50 group-hover:text-white"}`} />
+                    {!isCollapsed && <span className="font-medium text-sm">{item.title}</span>}
                   </Link>
-                  <Link
-                    href="/academic/teachers"
-                    className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-all ${
-                      pathname.startsWith("/academic/teachers") ? "bg-white/15 text-white font-medium shadow-sm" : "text-white/60 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    <Users className="w-4 h-4" /> Teachers
-                  </Link>
-                  <Link
-                    href="/academic/subjects"
-                    className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-all ${
-                      pathname.startsWith("/academic/subjects") ? "bg-white/15 text-white font-medium shadow-sm" : "text-white/60 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    <BookMarked className="w-4 h-4" /> Subjects
-                  </Link>
-                  <Link
-                    href="/academic/classrooms"
-                    className={`flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-all ${
-                      pathname.startsWith("/academic/classrooms") ? "bg-white/15 text-white font-medium shadow-sm" : "text-white/60 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    <DoorOpen className="w-4 h-4" /> Classrooms
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            <Link
-              href="/students"
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all group ${
-                pathname.startsWith("/students")
-                  ? "bg-white/15 text-white shadow-sm"
-                  : "text-white/70 hover:bg-white/10 hover:text-white"
-              }`}
-              title={isCollapsed ? "Students" : undefined}
-            >
-              <GraduationCap className={`w-5 h-5 shrink-0 transition-colors ${pathname.startsWith("/students") ? "text-white" : "text-white/50 group-hover:text-white"}`} />
-              {!isCollapsed && <span className="font-medium text-sm">Students</span>}
-            </Link>
-          </nav>
-        </div>
-
-        {/* MyExam Section */}
-        <div>
-          {!isCollapsed && (
-            <div className="px-3 mb-3 text-xs font-bold text-white/40 uppercase tracking-widest mt-6">
-              MyExam
-            </div>
-          )}
-          <nav className="space-y-1">
-            <Link
-              href="/myexam/question-bank"
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all group ${
-                pathname.startsWith("/myexam/question-bank")
-                  ? "bg-white/15 text-white shadow-sm"
-                  : "text-white/70 hover:bg-white/10 hover:text-white"
-              }`}
-              title={isCollapsed ? "Question Bank" : undefined}
-            >
-              <FileEdit className={`w-5 h-5 shrink-0 transition-colors ${pathname.startsWith("/myexam/question-bank") ? "text-white" : "text-white/50 group-hover:text-white"}`} />
-              {!isCollapsed && <span className="font-medium text-sm">Question Bank</span>}
-            </Link>
-          </nav>
-        </div>
-
-        {/* Operations Section */}
-        <div>
-          {!isCollapsed && (
-            <div className="px-3 mb-3 text-xs font-bold text-white/40 uppercase tracking-widest mt-6">
-              Operations
-            </div>
-          )}
-          <nav className="space-y-1">
-            {[
-              { label: "Attendance", href: "/academic/attendance", icon: CalendarDays },
-              { label: "Assessment", href: "/academic/assessments", icon: FileEdit },
-              { label: "Finance", href: "/finance", icon: Wallet },
-              { label: "Reports", href: "/reports", icon: BarChart3 },
-            ].map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all group ${
-                  pathname.startsWith(item.href) && item.href !== '#'
-                    ? "bg-white/15 text-white shadow-sm"
-                    : "text-white/70 hover:bg-white/10 hover:text-white"
-                }`}
-                title={isCollapsed ? item.label : undefined}
-              >
-                <item.icon className={`w-5 h-5 shrink-0 transition-colors ${pathname.startsWith(item.href) && item.href !== '#' ? "text-white" : "text-white/50 group-hover:text-white"}`} />
-                {!isCollapsed && <span className="font-medium text-sm">{item.label}</span>}
-              </Link>
-            ))}
-          </nav>
-        </div>
-
-        {/* Parent Portal Section */}
-        <div>
-          {!isCollapsed && (
-            <div className="px-3 mb-3 text-xs font-bold text-white/40 uppercase tracking-widest mt-6">
-              Parent Portal
-            </div>
-          )}
-          <nav className="space-y-1">
-            <Link
-              href="/parent"
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all group ${
-                pathname.startsWith("/parent")
-                  ? "bg-white/15 text-white shadow-sm"
-                  : "text-white/70 hover:bg-white/10 hover:text-white"
-              }`}
-              title={isCollapsed ? "Parent Portal" : undefined}
-            >
-              <Users className={`w-5 h-5 shrink-0 transition-colors ${pathname.startsWith("/parent") ? "text-white" : "text-white/50 group-hover:text-white"}`} />
-              {!isCollapsed && <span className="font-medium text-sm">Parent Portal</span>}
-            </Link>
-          </nav>
-        </div>
+                );
+             }
+          })}
+        </nav>
 
       </div>
 
