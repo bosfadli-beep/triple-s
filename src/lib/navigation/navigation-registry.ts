@@ -48,10 +48,21 @@ export const SIDEBAR_REGISTRY: NavigationItem[] = [
   {
     id: 'finance',
     title: 'Finance',
-    href: '/finance',
     icon: 'Wallet',
     featureModule: FeatureModule.FINANCE,
     roles: [ROLES.SUPER_ADMIN, ROLES.FINANCE, ROLES.PRINCIPAL],
+    children: [
+      {
+        id: 'finance-hub',
+        title: 'Finance Hub',
+        href: '/finance',
+      },
+      {
+        id: 'finance-payments',
+        title: 'Payments',
+        href: '/finance/payments',
+      }
+    ]
   },
   {
     id: 'reports',
