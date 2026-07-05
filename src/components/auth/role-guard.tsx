@@ -4,13 +4,16 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase-client";
 import { Loader2 } from "lucide-react";
+import { PermissionService } from "@/lib/permissions/permission-service";
+import { Role, Action } from "@/lib/permissions/permission-types";
 
 interface RoleGuardProps {
   children: React.ReactNode;
-  allowedRoles: string[];
+  allowedRoles?: Role[];
+  requiredAction?: Action;
 }
 
-export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
+export function RoleGuard({ children, allowedRoles, requiredAction }: RoleGuardProps) {
   const router = useRouter();
   const [status, setStatus] = useState<"loading" | "authorized" | "unauthorized">("loading");
 
@@ -39,8 +42,25 @@ export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
           return;
         }
 
-        const userRole = (roleData as unknown as { roles: { role_name: string } })?.roles?.role_name;
-        if (userRole && allowedRoles.includes(userRole)) {
+        const userRoleStr = (roleData as unknown as { roles: { role_name: string } })?.roles?.role_name;
+        const userRole = userRoleStr as Role;
+
+        let isAuthorized = false;
+
+        if (userRole) {
+          if (requiredAction && allowedRoles) {
+            isAuthorized = PermissionService.hasPermission(userRole, requiredAction) && allowedRoles.includes(userRole);
+          } else if (requiredAction) {
+            isAuthorized = PermissionService.hasPermission(userRole, requiredAction);
+          } else if (allowedRoles) {
+            isAuthorized = allowedRoles.includes(userRole);
+          } else {
+            // Default to authorized if no explicit rules are set
+            isAuthorized = true;
+          }
+        }
+
+        if (isAuthorized) {
           setStatus("authorized");
         } else {
           router.replace("/forbidden");
@@ -63,7 +83,7 @@ export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
       active = false;
       sub.subscription.unsubscribe();
     };
-  }, [allowedRoles, router]);
+  }, [allowedRoles, requiredAction, router]);
 
   if (status !== "authorized") {
     return (

@@ -5,6 +5,7 @@ import AppLayout from "@/components/layout/app-layout";
 import { PageContainer } from "@/components/shared/page-container";
 import { PageHeader } from "@/components/shared/page-header";
 import { RoleGuard } from "@/components/auth/role-guard";
+import { PermissionService } from "@/lib/permissions/permission-service";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { FormField, FormInput } from "@/components/shared/form-fields";
 import { Button } from "@/components/ui/button";
@@ -34,7 +35,7 @@ export default function GeneralSettingsPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["Admin"]}>
+    <RoleGuard requiredAction={PermissionService.ACTIONS.VIEW}>
       <AppLayout>
         <PageContainer>
           <PageHeader

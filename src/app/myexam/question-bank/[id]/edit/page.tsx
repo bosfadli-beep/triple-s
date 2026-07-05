@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { FormField, FormInput, FormSelect } from "@/components/shared/form-fields";
 import { RichEditor } from "@/components/myexam/rich-editor";
+import { PermissionService } from "@/lib/permissions/permission-service";
 
 type Question = {
   id?: string; // missing if new
@@ -132,7 +133,7 @@ export default function EditQuestionBankPage() {
   }
 
   return (
-    <RoleGuard allowedRoles={["Admin", "Teacher"]}>
+    <RoleGuard requiredAction={PermissionService.ACTIONS.EDIT}>
       <AppLayout>
         <div className="max-w-4xl mx-auto space-y-6">
           <div className="flex items-center justify-between">

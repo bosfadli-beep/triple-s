@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { PageContainer } from "@/components/shared/page-container";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatisticCard } from "@/components/shared/statistic-card";
+import { PermissionService } from "@/lib/permissions/permission-service";
 
 export default function QuestionBankPage() {
   // Simulated stats for UI parity
@@ -16,7 +17,7 @@ export default function QuestionBankPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["Admin", "Teacher", "Principal"]}>
+    <RoleGuard requiredAction={PermissionService.ACTIONS.VIEW}>
       <AppLayout>
         <PageContainer>
           <PageHeader

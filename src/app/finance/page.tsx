@@ -5,10 +5,11 @@ import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Wallet } from "lucide-react";
 import { RoleGuard } from "@/components/auth/role-guard";
+import { PermissionService } from "@/lib/permissions/permission-service";
 
 export default function FinancePage() {
   return (
-    <RoleGuard allowedRoles={["Admin", "Principal"]}>
+    <RoleGuard requiredAction={PermissionService.ACTIONS.VIEW}>
       <AppLayout>
         <PageContainer>
           <PageHeader

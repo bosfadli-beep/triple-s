@@ -9,6 +9,7 @@ import { ChevronLeft, Save, Database, Loader as Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FormField, FormInput, FormSelect } from "@/components/shared/form-fields";
+import { PermissionService } from "@/lib/permissions/permission-service";
 
 export default function NewQuestionBankPage() {
   const router = useRouter();
@@ -73,7 +74,7 @@ export default function NewQuestionBankPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["Admin", "Teacher"]}>
+    <RoleGuard requiredAction={PermissionService.ACTIONS.CREATE}>
       <AppLayout>
         <div className="max-w-3xl mx-auto space-y-6">
           <div className="flex items-center justify-between">
