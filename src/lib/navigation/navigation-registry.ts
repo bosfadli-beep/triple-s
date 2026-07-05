@@ -65,6 +65,22 @@ export const SIDEBAR_REGISTRY: NavigationItem[] = [
     id: 'myexam',
     title: 'MyExam',
     href: '/myexam',
+    children: [
+      {
+        id: 'myexam-question-bank',
+        title: 'Question Bank',
+        href: '/myexam/question-bank',
+        icon: 'Database',
+        roles: [ROLES.SUPER_ADMIN, ROLES.TEACHER, ROLES.PRINCIPAL]
+      },
+      {
+        id: 'myexam-sessions',
+        title: 'Sessions',
+        href: '/myexam/sessions',
+        icon: 'Clock',
+        roles: [ROLES.SUPER_ADMIN, ROLES.TEACHER, ROLES.PRINCIPAL]
+      }
+    ],
     icon: 'BookOpenCheck',
     featureModule: FeatureModule.MYEXAM,
   },
