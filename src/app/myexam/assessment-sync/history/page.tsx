@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AppLayout from "@/components/layout/app-layout";
 import { RoleGuard } from "@/components/auth/role-guard";
+import { ACTIONS } from "@/lib/permissions/permission-constants";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageContainer } from "@/components/shared/page-container";
@@ -9,7 +10,7 @@ import SyncHistoryTable from "@/components/myexam/sync-history-table";
 
 export default function AssessmentSyncHistoryPage() {
   return (
-    <RoleGuard allowedRoles={["Admin", "Teacher"]}>
+     <RoleGuard requiredAction={ACTIONS.VIEW}>
       <AppLayout>
         <PageContainer>
           <PageHeader

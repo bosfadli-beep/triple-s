@@ -5,6 +5,7 @@ import AppLayout from "@/components/layout/app-layout";
 import { PageContainer } from "@/components/shared/page-container";
 import { PageHeader } from "@/components/shared/page-header";
 import { RoleGuard } from "@/components/auth/role-guard";
+import { ACTIONS } from "@/lib/permissions/permission-constants";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { FormField, FormInput } from "@/components/shared/form-fields";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,7 @@ export default function AcademicSettingsPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["Admin"]}>
+     <RoleGuard requiredAction={ACTIONS.VIEW}>
       <AppLayout>
         <PageContainer>
           <PageHeader

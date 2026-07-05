@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AppLayout from "@/components/layout/app-layout";
 import { RoleGuard } from "@/components/auth/role-guard";
+import { ACTIONS } from "@/lib/permissions/permission-constants";
 import QuestionBanksTable from "@/components/myexam/question-banks-table";
 import { Plus, Database } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ export default function QuestionBankPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["Admin", "Teacher", "Principal"]}>
+     <RoleGuard requiredAction={ACTIONS.VIEW}>
       <AppLayout>
         <PageContainer>
           <PageHeader

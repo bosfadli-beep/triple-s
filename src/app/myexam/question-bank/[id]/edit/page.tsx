@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import AppLayout from "@/components/layout/app-layout";
 import { RoleGuard } from "@/components/auth/role-guard";
+import { ACTIONS } from "@/lib/permissions/permission-constants";
 import { supabase } from "@/lib/supabase-client";
 import { ChevronLeft, Save, Database, Loader as Loader2, Plus, Trash2, CheckCircle2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -211,7 +212,7 @@ export default function EditQuestionBankPage() {
   }
 
   return (
-    <RoleGuard allowedRoles={["Admin", "Teacher"]}>
+     <RoleGuard requiredAction={ACTIONS.EDIT}>
       <AppLayout>
         <div className="max-w-4xl mx-auto space-y-6">
           <div className="flex items-center justify-between">

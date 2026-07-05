@@ -5,11 +5,12 @@ import { StatisticCard } from "@/components/shared/statistic-card";
 import { Bell, CalendarDays, FileText, Wallet, UserCircle } from "lucide-react";
 import Link from "next/link";
 import { RoleGuard } from "@/components/auth/role-guard";
-import { ROLES } from "@/lib/permissions/permission-constants";
+import { ACTIONS } from "@/lib/permissions/permission-constants";
+
 
 export default function ParentDashboardPage() {
   return (
-    <RoleGuard allowedRoles={[ROLES.SUPER_ADMIN, ROLES.PARENT]}>
+    <RoleGuard requiredAction={ACTIONS.VIEW}>
       <div className="space-y-6">
         <PageHeader
           title="Parent Dashboard"

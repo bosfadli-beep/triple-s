@@ -4,13 +4,15 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase-client";
 import { Loader2 } from "lucide-react";
+import { PermissionService } from "@/lib/permissions/permission-service";
+import { Action, Role } from "@/lib/permissions/permission-types";
 
 interface RoleGuardProps {
   children: React.ReactNode;
-  allowedRoles: string[];
+  requiredAction: Action;
 }
 
-export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
+export function RoleGuard({ children, requiredAction }: RoleGuardProps) {
   const router = useRouter();
   const [status, setStatus] = useState<"loading" | "authorized" | "unauthorized">("loading");
 
@@ -39,8 +41,8 @@ export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
           return;
         }
 
-        const userRole = (roleData as unknown as { roles: { role_name: string } })?.roles?.role_name;
-        if (userRole && allowedRoles.includes(userRole)) {
+        const userRole = (roleData as unknown as { roles: { role_name: string } })?.roles?.role_name as Role;
+        if (userRole && PermissionService.hasPermission(userRole, requiredAction)) {
           setStatus("authorized");
         } else {
           router.replace("/forbidden");
@@ -63,7 +65,7 @@ export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
       active = false;
       sub.subscription.unsubscribe();
     };
-  }, [allowedRoles, router]);
+  }, [requiredAction, router]);
 
   if (status !== "authorized") {
     return (
