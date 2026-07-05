@@ -21,7 +21,7 @@ type QuestionBank = {
   level_name?: string;
 };
 
-const HEADERS = ["Title", "Subject", "Level", "Status", "Actions"];
+const HEADERS = ["Title", "Subject", "Level", "Question Type", "Status", "Actions"];
 
 export default function QuestionBanksTable() {
   const [banks, setBanks] = useState<QuestionBank[]>([]);
@@ -47,10 +47,9 @@ export default function QuestionBanksTable() {
       let query = supabase
         .from("question_banks")
         .select(`
-          id, title, subject_id, grade_level, status,
+          id, title, subject_id, grade_level, status, question_type,
           subjects(name)
         `, { count: "exact" })
-        .eq("question_text", "")
         .neq("is_deleted", true);
 
       if (searchQuery) {
@@ -96,7 +95,7 @@ export default function QuestionBanksTable() {
   return (
     <div className="space-y-4">
       <FilterToolbar
-        searchPlaceholder="Search question banks..."
+        searchPlaceholder="Search questions..."
         searchValue={searchQuery}
         onSearchChange={handleSearchChange}
       />
@@ -114,11 +113,11 @@ export default function QuestionBanksTable() {
           ))
         ) : banks.length === 0 ? (
           <tr>
-            <td colSpan={5} className="px-6 py-12">
+            <td colSpan={6} className="px-6 py-12">
               <EmptyState
                 icon={HelpCircle}
-                title="No Question Banks found"
-                description={searchQuery ? "No question banks match your search." : "Create your first question bank to start managing exam questions."}
+                title="No Questions found"
+                description={searchQuery ? "No questions match your search." : "Create your first question to start managing exams."}
               />
             </td>
           </tr>
@@ -128,13 +127,14 @@ export default function QuestionBanksTable() {
               <td className="px-6 py-4 font-medium text-slate-900">{item.title}</td>
               <td className="px-6 py-4 text-slate-600">{item.subjects?.name || "-"}</td>
               <td className="px-6 py-4 text-slate-600">{item.level_name || "-"}</td>
+              <td className="px-6 py-4 text-slate-600">{(item as Record<string, unknown>).question_type as string || "-"}</td>
               <td className="px-6 py-4">
                 <StatusBadge status={item.status} />
               </td>
               <td className="px-6 py-4 text-right">
                 <ActionDropdown
                   editHref={`/myexam/question-bank/${item.id}/edit`}
-                  entityName="Question Bank"
+                  entityName="Question"
                 />
               </td>
             </tr>
