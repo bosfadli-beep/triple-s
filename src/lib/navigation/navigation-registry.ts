@@ -64,9 +64,22 @@ export const SIDEBAR_REGISTRY: NavigationItem[] = [
   {
     id: 'myexam',
     title: 'MyExam',
-    href: '/myexam',
     icon: 'BookOpenCheck',
     featureModule: FeatureModule.MYEXAM,
+    children: [
+      {
+        id: 'myexam-question-bank',
+        title: 'Question Bank',
+        href: '/myexam/question-bank',
+        roles: [ROLES.SUPER_ADMIN, ROLES.TEACHER, ROLES.PRINCIPAL],
+      },
+      {
+        id: 'myexam-packages',
+        title: 'Exam Packages',
+        href: '/myexam/packages',
+        roles: [ROLES.SUPER_ADMIN, ROLES.TEACHER, ROLES.PRINCIPAL],
+      },
+    ]
   },
   {
     id: 'ai-center',
@@ -118,7 +131,7 @@ export const QUICK_ACTIONS_REGISTRY: QuickAction[] = [
   {
     id: 'quick-create-exam',
     title: 'Create Exam',
-    href: '/myexam/new',
+    href: '/myexam/packages/new',
     icon: 'FileSignature',
     featureModule: FeatureModule.MYEXAM,
     roles: [ROLES.SUPER_ADMIN, ROLES.TEACHER, ROLES.CURRICULUM],
