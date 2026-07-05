@@ -17,6 +17,8 @@
   --color-sd-accent: #D4A44A;
   --color-sd-background: #F8FAFC;
   --color-sd-border: #E5E7EB;
+  --color-sd-navy: #0B2B5B;
+  --color-sd-navy-light: #1A4B9C;
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
