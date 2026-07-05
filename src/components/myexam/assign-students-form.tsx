@@ -1,29 +1,42 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FilterToolbar } from "@/components/shared/filter-toolbar";
+import { MyExamService } from "@/lib/services/myexam-service";
+import { Skeleton } from "@/components/ui/skeleton";
 
-// Static mock data for students
-const MOCK_STUDENTS = [
-  { id: "stu-1", nis: "2023001", full_name: "Ahmad Rizki", current_classroom_name: "Grade 5A" },
-  { id: "stu-2", nis: "2023002", full_name: "Budi Santoso", current_classroom_name: "Grade 5A" },
-  { id: "stu-3", nis: "2023003", full_name: "Citra Kirana", current_classroom_name: "Grade 5B" },
-  { id: "stu-4", nis: "2023004", full_name: "Dewi Lestari", current_classroom_name: "Grade 5B" },
-  { id: "stu-5", nis: "2023005", full_name: "Eko Prasetyo", current_classroom_name: "Grade 6A" },
-];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Student = any;
 
 export default function AssignStudentsForm({ sessionId }: { sessionId: string }) {
   const router = useRouter();
+  const [students, setStudents] = useState<Student[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   // Pre-select some students to simulate existing assignments
   const [selectedStudents, setSelectedStudents] = useState<string[]>(["stu-1", "stu-2"]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const filteredStudents = MOCK_STUDENTS.filter(s =>
+  useEffect(() => {
+    const fetchStudents = async () => {
+      setLoading(true);
+      try {
+        const data = await MyExamService.getStudents();
+        setStudents(data);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStudents();
+  }, []);
+
+  const filteredStudents = students.filter(s =>
     s.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     s.nis.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -49,9 +62,7 @@ export default function AssignStudentsForm({ sessionId }: { sessionId: string })
   const handleSave = async () => {
     setIsSubmitting(true);
     try {
-      // Simulate API call delay for assigning students to exam_session_students
-      await new Promise(resolve => setTimeout(resolve, 500));
-      console.log(`Saved ${selectedStudents.length} students to session ${sessionId}`);
+      await MyExamService.assignStudents(sessionId, selectedStudents);
       router.push("/myexam/sessions");
       router.refresh();
     } catch (error) {
@@ -84,6 +95,7 @@ export default function AssignStudentsForm({ sessionId }: { sessionId: string })
               checked={allFilteredSelected}
               onCheckedChange={selectAll}
               className="mr-4"
+              disabled={loading}
             />
             <div className="grid grid-cols-3 w-full">
               <div>Student Name</div>
@@ -93,7 +105,18 @@ export default function AssignStudentsForm({ sessionId }: { sessionId: string })
           </div>
 
           <div className="max-h-[400px] overflow-y-auto">
-            {filteredStudents.length === 0 ? (
+            {loading ? (
+               Array.from({length: 5}).map((_, i) => (
+                <div key={i} className="flex items-center p-4 border-b last:border-b-0">
+                   <Skeleton className="h-4 w-4 mr-4" />
+                   <div className="grid grid-cols-3 w-full gap-4">
+                      <Skeleton className="h-4 w-3/4" />
+                      <Skeleton className="h-4 w-1/2" />
+                      <Skeleton className="h-4 w-1/2" />
+                   </div>
+                </div>
+               ))
+            ) : filteredStudents.length === 0 ? (
               <div className="p-8 text-center text-slate-500">No students found matching your search.</div>
             ) : (
               filteredStudents.map(student => (
@@ -127,14 +150,14 @@ export default function AssignStudentsForm({ sessionId }: { sessionId: string })
             <Button
               variant="outline"
               onClick={() => router.push("/myexam/sessions")}
-              disabled={isSubmitting}
+              disabled={isSubmitting || loading}
             >
               Cancel
             </Button>
             <Button
               className="bg-sd-primary text-white"
               onClick={handleSave}
-              disabled={isSubmitting}
+              disabled={isSubmitting || loading}
             >
               {isSubmitting ? "Saving..." : "Save Assignments"}
             </Button>

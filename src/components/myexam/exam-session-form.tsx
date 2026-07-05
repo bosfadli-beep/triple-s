@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,13 +12,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { format } from "date-fns";
-
-const MOCK_PACKAGES = [
-  { id: "pkg-1", title: "Midterm Math Exam" },
-  { id: "pkg-2", title: "Final English Exam" }
-];
+import { MyExamService } from "@/lib/services/myexam-service";
 
 const formSchema = z.object({
+  id: z.string().optional(),
   session_name: z.string().min(1, "Session name is required"),
   exam_package_id: z.string().min(1, "Exam package is required"),
   session_type: z.string().min(1, "Session type is required"),
@@ -31,15 +28,26 @@ type FormValues = z.infer<typeof formSchema>;
 
 interface ExamSessionFormProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  initialData?: any; // Simulating mocked initial data
+  initialData?: any;
   isEdit?: boolean;
 }
 
 export default function ExamSessionForm({ initialData, isEdit = false }: ExamSessionFormProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [packages, setPackages] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchPackages = async () => {
+      const data = await MyExamService.getPackages();
+      setPackages(data);
+    };
+    fetchPackages();
+  }, []);
 
   const defaultValues: FormValues = initialData ? {
+    id: initialData.id,
     session_name: initialData.session_name,
     exam_package_id: initialData.exam_package_id,
     session_type: initialData.session_type,
@@ -63,9 +71,7 @@ export default function ExamSessionForm({ initialData, isEdit = false }: ExamSes
   const onSubmit = async (data: FormValues) => {
     setIsSubmitting(true);
     try {
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 500));
-      console.log("Saving session:", data);
+      await MyExamService.saveSession(data);
       router.push("/myexam/sessions");
       router.refresh();
     } catch (error) {
@@ -108,7 +114,7 @@ export default function ExamSessionForm({ initialData, isEdit = false }: ExamSes
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {MOCK_PACKAGES.map(pkg => (
+                      {packages.map(pkg => (
                         <SelectItem key={pkg.id} value={pkg.id}>
                           {pkg.title}
                         </SelectItem>

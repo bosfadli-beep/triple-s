@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FilterToolbar } from "@/components/shared/filter-toolbar";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -9,41 +9,48 @@ import { TableShell } from "@/components/shared/data-table";
 import { Pagination } from "@/components/shared/pagination";
 import { Circle as HelpCircle } from "lucide-react";
 import { format } from "date-fns";
+import { MyExamService } from "@/lib/services/myexam-service";
+import { Skeleton } from "@/components/ui/skeleton";
 
-// Static mock data since database connections are failing
-const MOCK_PACKAGES = [
-  { id: "pkg-1", title: "Midterm Math Exam" },
-  { id: "pkg-2", title: "Final English Exam" }
-];
-
-const MOCK_SESSIONS = [
-  {
-    id: "sess-1",
-    exam_package_id: "pkg-1",
-    session_name: "Morning Session - Room A",
-    session_type: "Midterm",
-    start_at: new Date(Date.now() + 86400000).toISOString(), // Tomorrow
-    end_at: new Date(Date.now() + 93600000).toISOString(),   // Tomorrow + 2 hours
-    is_active: true,
-  },
-  {
-    id: "sess-2",
-    exam_package_id: "pkg-2",
-    session_name: "Afternoon Session - Room B",
-    session_type: "Final",
-    start_at: new Date(Date.now() - 86400000).toISOString(), // Yesterday
-    end_at: new Date(Date.now() - 79200000).toISOString(),   // Yesterday + 2 hours
-    is_active: false,
-  }
-];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Session = any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Package = any;
 
 const HEADERS = ["Session Name", "Exam Package", "Type", "Schedule", "Status", "Actions"];
 
 export default function ExamSessionsTable() {
-  const [sessions, setSessions] = useState(MOCK_SESSIONS);
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [packages, setPackages] = useState<Package[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
   const pageSize = 10;
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadData = async () => {
+      setLoading(true);
+      try {
+        const [fetchedSessions, fetchedPackages] = await Promise.all([
+          MyExamService.getSessions(),
+          MyExamService.getPackages()
+        ]);
+        if (isMounted) {
+          setSessions(fetchedSessions);
+          setPackages(fetchedPackages);
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+    loadData();
+    return () => { isMounted = false; };
+  }, []);
 
   const filteredSessions = sessions.filter(s =>
     s.session_name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -55,7 +62,7 @@ export default function ExamSessionsTable() {
   const currentSessions = filteredSessions.slice((page - 1) * pageSize, page * pageSize);
 
   const getPackageTitle = (pkgId: string) => {
-    return MOCK_PACKAGES.find(p => p.id === pkgId)?.title || "Unknown Package";
+    return packages.find(p => p.id === pkgId)?.title || "Unknown Package";
   };
 
   const handleSearchChange = (value: string) => {
@@ -63,7 +70,9 @@ export default function ExamSessionsTable() {
     setPage(1);
   };
 
-  const handleToggleStatus = (id: string, currentStatus: boolean) => {
+  const handleToggleStatus = async (id: string, currentStatus: boolean) => {
+    await MyExamService.toggleSessionStatus(id, currentStatus);
+    // Optimistic update
     setSessions(prev => prev.map(s =>
       s.id === id ? { ...s, is_active: !currentStatus } : s
     ));
@@ -78,7 +87,18 @@ export default function ExamSessionsTable() {
       />
 
       <TableShell headers={HEADERS}>
-        {currentSessions.length === 0 ? (
+        {loading ? (
+           Array.from({length: 5}).map((_, i) => (
+            <tr key={i}>
+              <td className="px-6 py-4"><Skeleton className="h-4 w-48" /></td>
+              <td className="px-6 py-4"><Skeleton className="h-4 w-32" /></td>
+              <td className="px-6 py-4"><Skeleton className="h-4 w-24" /></td>
+              <td className="px-6 py-4"><Skeleton className="h-8 w-32" /></td>
+              <td className="px-6 py-4"><Skeleton className="h-6 w-20 rounded-full" /></td>
+              <td className="px-6 py-4"><Skeleton className="h-8 w-8 ml-auto rounded-md" /></td>
+            </tr>
+          ))
+        ) : currentSessions.length === 0 ? (
           <tr>
             <td colSpan={6} className="px-6 py-12">
               <EmptyState
@@ -126,7 +146,7 @@ export default function ExamSessionsTable() {
         )}
       </TableShell>
 
-      {totalCount > 0 && (
+      {!loading && totalCount > 0 && (
         <Pagination
           page={page}
           totalPages={totalPages}
