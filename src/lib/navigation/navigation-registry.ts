@@ -11,22 +11,34 @@ export const SIDEBAR_REGISTRY: NavigationItem[] = [
     featureModule: FeatureModule.DASHBOARD,
   },
   {
+    id: 'ppdb',
+    title: 'Marketing / PPDB',
+    icon: 'Megaphone',
+    featureModule: FeatureModule.ADMISSIONS,
+    roles: [ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.MARKETING, ROLES.VICE_PRINCIPAL],
+    children: [
+      { id: 'ppdb-overview', title: 'Overview', href: '/ppdb' },
+      { id: 'ppdb-registrations', title: 'Registrations', href: '/ppdb/registrations' },
+      { id: 'ppdb-documents', title: 'Documents', href: '/ppdb/documents' },
+      { id: 'ppdb-selection', title: 'Selection', href: '/ppdb/selection' },
+      { id: 'ppdb-acceptance', title: 'Acceptance', href: '/ppdb/acceptance' },
+    ],
+  },
+  {
     id: 'academic',
     title: 'Academic',
     icon: 'GraduationCap',
     featureModule: FeatureModule.ACADEMIC,
     children: [
-      {
-        id: 'academic-calendar',
-        title: 'Calendar',
-        href: '/academic/calendar',
-      },
-      {
-        id: 'academic-classes',
-        title: 'Classes',
-        href: '/academic/classes',
-        roles: [ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.TEACHER, ROLES.HOMEROOM_TEACHER],
-      }
+      { id: 'academic-calendar', title: 'Calendar', href: '/academic/calendar' },
+      { id: 'academic-classrooms', title: 'Classrooms', href: '/academic/classrooms' },
+      { id: 'academic-subjects', title: 'Subjects', href: '/academic/subjects' },
+      { id: 'academic-levels', title: 'Grade Levels', href: '/academic/levels' },
+      { id: 'academic-teachers', title: 'Teachers', href: '/academic/teachers', roles: [ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.VICE_PRINCIPAL, ROLES.CURRICULUM] },
+      { id: 'academic-attendance', title: 'Attendance', href: '/academic/attendance' },
+      { id: 'academic-scores', title: 'Scores', href: '/academic/scores' },
+      { id: 'academic-gradebook', title: 'Gradebook', href: '/academic/gradebook' },
+      { id: 'academic-report-cards', title: 'Report Cards', href: '/academic/report-cards' },
     ],
   },
   {
@@ -35,7 +47,7 @@ export const SIDEBAR_REGISTRY: NavigationItem[] = [
     href: '/students',
     icon: 'Users',
     featureModule: FeatureModule.STUDENTS,
-    roles: [ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.TEACHER, ROLES.HOMEROOM_TEACHER, ROLES.STUDENT_AFFAIRS],
+    roles: [ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.TEACHER, ROLES.HOMEROOM_TEACHER, ROLES.STUDENT_AFFAIRS, ROLES.VICE_PRINCIPAL],
   },
   {
     id: 'teachers',
@@ -46,39 +58,70 @@ export const SIDEBAR_REGISTRY: NavigationItem[] = [
     roles: [ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.VICE_PRINCIPAL],
   },
   {
+    id: 'administration',
+    title: 'Administration',
+    icon: 'Building2',
+    featureModule: FeatureModule.ADMINISTRATION,
+    roles: [ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.VICE_PRINCIPAL],
+    children: [
+      { id: 'admin-documents', title: 'Student Documents', href: '/administration/student-documents' },
+      { id: 'admin-letters', title: 'Letters', href: '/administration/letters' },
+      { id: 'admin-archives', title: 'Archives', href: '/administration/archives' },
+      { id: 'admin-inventory', title: 'Inventory', href: '/administration/inventory' },
+      { id: 'admin-assets', title: 'Assets', href: '/administration/assets' },
+    ],
+  },
+  {
+    id: 'student-affairs',
+    title: 'Student Affairs',
+    icon: 'HeartHandshake',
+    featureModule: FeatureModule.STUDENT_AFFAIRS,
+    roles: [ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.STUDENT_AFFAIRS, ROLES.VICE_PRINCIPAL],
+    children: [
+      { id: 'sa-violations', title: 'Violations', href: '/student-affairs/violations' },
+      { id: 'sa-counseling', title: 'Counseling', href: '/student-affairs/counseling' },
+      { id: 'sa-achievements', title: 'Achievements', href: '/student-affairs/achievements' },
+      { id: 'sa-extracurricular', title: 'Extracurricular', href: '/student-affairs/extracurricular' },
+    ],
+  },
+  {
     id: 'finance',
     title: 'Finance',
-    href: '/finance',
     icon: 'Wallet',
     featureModule: FeatureModule.FINANCE,
     roles: [ROLES.SUPER_ADMIN, ROLES.FINANCE, ROLES.PRINCIPAL],
+    children: [
+      { id: 'finance-overview', title: 'Overview', href: '/finance' },
+      { id: 'finance-reports', title: 'Finance Reports', href: '/reports/finance' },
+    ],
+  },
+  {
+    id: 'myexam',
+    title: 'MyExam',
+    icon: 'BookOpenCheck',
+    featureModule: FeatureModule.MYEXAM,
+    children: [
+      { id: 'myexam-question-bank', title: 'Question Bank', href: '/myexam/question-bank' },
+      { id: 'myexam-assessment-sync', title: 'Assessment Sync', href: '/myexam/assessment-sync' },
+      { id: 'myexam-sync-history', title: 'Sync History', href: '/myexam/assessment-sync/history' },
+    ],
   },
   {
     id: 'reports',
     title: 'Reports',
     href: '/reports',
-    icon: 'FileBarChart',
+    icon: 'BarChart3',
     featureModule: FeatureModule.REPORTS,
     roles: [ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.VICE_PRINCIPAL, ROLES.FINANCE, ROLES.STUDENT_AFFAIRS],
   },
   {
-    id: 'myexam',
-    title: 'MyExam',
-    href: '/myexam',
+    id: 'communications',
+    title: 'Communication',
+    icon: 'MessageSquare',
+    featureModule: FeatureModule.COMMUNICATIONS,
     children: [
-      {
-        id: 'myexam-question-bank',
-        title: 'Question Bank',
-        href: '/myexam/question-bank',
-      },
-      {
-        id: 'myexam-assessment-sync',
-        title: 'Assessment Sync',
-        href: '/myexam/assessment-sync',
-      }
+      { id: 'comm-announcements', title: 'Announcements', href: '/communications/announcements' },
     ],
-    icon: 'BookOpenCheck',
-    featureModule: FeatureModule.MYEXAM,
   },
   {
     id: 'ai-center',
@@ -91,10 +134,19 @@ export const SIDEBAR_REGISTRY: NavigationItem[] = [
   {
     id: 'settings',
     title: 'Settings',
-    href: '/settings',
     icon: 'Settings',
     featureModule: FeatureModule.SETTINGS,
     roles: [ROLES.SUPER_ADMIN],
+    children: [
+      { id: 'settings-general', title: 'General', href: '/settings/general' },
+      { id: 'settings-academic', title: 'Academic', href: '/settings/academic' },
+      { id: 'settings-finance', title: 'Finance', href: '/settings/finance' },
+      { id: 'settings-communication', title: 'Communication', href: '/settings/communication' },
+      { id: 'settings-myexam', title: 'MyExam', href: '/settings/myexam' },
+      { id: 'settings-ai', title: 'AI', href: '/settings/ai' },
+      { id: 'settings-integrations', title: 'Integrations', href: '/settings/integrations' },
+      { id: 'settings-security', title: 'Security', href: '/settings/security' },
+    ],
   },
   {
     id: 'parent',
@@ -103,7 +155,7 @@ export const SIDEBAR_REGISTRY: NavigationItem[] = [
     icon: 'Users',
     featureModule: FeatureModule.PARENT_PORTAL,
     roles: [ROLES.SUPER_ADMIN, ROLES.PARENT],
-  }
+  },
 ];
 
 export const QUICK_ACTIONS_REGISTRY: QuickAction[] = [
@@ -120,7 +172,7 @@ export const QUICK_ACTIONS_REGISTRY: QuickAction[] = [
   {
     id: 'quick-create-invoice',
     title: 'Create Invoice',
-    href: '/finance/invoices/new',
+    href: '/finance',
     icon: 'Receipt',
     featureModule: FeatureModule.FINANCE,
     roles: [ROLES.SUPER_ADMIN, ROLES.FINANCE],
@@ -130,7 +182,7 @@ export const QUICK_ACTIONS_REGISTRY: QuickAction[] = [
   {
     id: 'quick-create-exam',
     title: 'Create Exam',
-    href: '/myexam/new',
+    href: '/myexam/question-bank/new',
     icon: 'FileSignature',
     featureModule: FeatureModule.MYEXAM,
     roles: [ROLES.SUPER_ADMIN, ROLES.TEACHER, ROLES.CURRICULUM],
@@ -161,10 +213,10 @@ export const DASHBOARD_CARDS_REGISTRY: DashboardCard[] = [
   {
     id: 'card-active-exams',
     title: 'Active Exams',
-    href: '/myexam/active',
+    href: '/myexam/question-bank',
     icon: 'Activity',
     featureModule: FeatureModule.MYEXAM,
     description: 'Exams currently in progress',
     roles: [ROLES.SUPER_ADMIN, ROLES.TEACHER, ROLES.PRINCIPAL],
-  }
+  },
 ];

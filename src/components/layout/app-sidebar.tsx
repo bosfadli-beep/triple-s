@@ -21,7 +21,11 @@ import {
   DoorOpen,
   Sparkles,
   BookOpenCheck,
-  UserCog
+  UserCog,
+  Megaphone,
+  Building2,
+  HeartHandshake,
+  MessageSquare,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { NavigationService } from "@/lib/navigation/navigation-service";
@@ -64,14 +68,14 @@ export default function AppSidebar() {
      if (!iconName) return BookOpen;
      // eslint-disable-next-line @typescript-eslint/no-explicit-any
      const icons: Record<string, any> = {
-        LayoutDashboard, GraduationCap, BookOpen, CalendarDays, FileEdit, BarChart3, Wallet, Settings, Layers, Users, BookMarked, DoorOpen, Sparkles, BookOpenCheck, UserCog
+        LayoutDashboard, GraduationCap, BookOpen, CalendarDays, FileEdit, BarChart3, Wallet, Settings, Layers, Users, BookMarked, DoorOpen, Sparkles, BookOpenCheck, UserCog, Megaphone, Building2, HeartHandshake, MessageSquare,
      };
      return icons[iconName] || BookOpen;
   };
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-sd-navy text-white transition-all duration-300 ease-in-out border-r border-white/10 shadow-2xl ${
+      className={`flex flex-col bg-sd-navy text-white transition-all duration-300 ease-in-out border-r border-white/10 shadow-2xl shrink-0 ${
         isCollapsed ? "w-[72px]" : "w-64"
       }`}
     >

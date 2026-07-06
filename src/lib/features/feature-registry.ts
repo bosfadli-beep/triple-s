@@ -15,4 +15,6 @@ export const featureRegistry: Record<FeatureModule, FeatureConfig> = {
   [FeatureModule.ADMISSIONS]: { state: "enabled", description: "Admissions module" },
   [FeatureModule.PARENT_PORTAL]: { state: "enabled", description: "Parent Portal access" },
   [FeatureModule.SETTINGS]: { state: "enabled", description: "System Settings" },
+  [FeatureModule.ADMINISTRATION]: { state: "enabled", description: "Administration module" },
+  [FeatureModule.STUDENT_AFFAIRS]: { state: "enabled", description: "Student Affairs module" },
 };
