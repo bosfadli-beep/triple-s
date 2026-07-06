@@ -1,14 +1,21 @@
 import Link from "next/link";
 import { Eye, Edit, MoreHorizontal, Trash2 } from "lucide-react";
 
+interface ExtraAction {
+  label: string;
+  onClick?: () => void;
+  href?: string;
+}
+
 interface ActionDropdownProps {
   viewHref?: string;
   editHref?: string;
   onDelete?: () => void;
   entityName?: string;
+  extraActions?: ExtraAction[];
 }
 
-export function ActionDropdown({ viewHref, editHref, onDelete, entityName = "item" }: ActionDropdownProps) {
+export function ActionDropdown({ viewHref, editHref, onDelete, entityName = "item", extraActions = [] }: ActionDropdownProps) {
   return (
     <>
       <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -29,6 +36,27 @@ export function ActionDropdown({ viewHref, editHref, onDelete, entityName = "ite
           >
             <Edit className="w-4 h-4" />
           </Link>
+        )}
+        {extraActions.map((action, i) =>
+          action.href ? (
+            <Link
+              key={i}
+              href={action.href}
+              className="px-2 py-1 text-xs text-slate-500 hover:text-sd-primary hover:bg-sd-primary/10 rounded-md transition-colors whitespace-nowrap"
+              title={action.label}
+            >
+              {action.label}
+            </Link>
+          ) : (
+            <button
+              key={i}
+              onClick={action.onClick}
+              className="px-2 py-1 text-xs text-slate-500 hover:text-sd-primary hover:bg-sd-primary/10 rounded-md transition-colors whitespace-nowrap"
+              title={action.label}
+            >
+              {action.label}
+            </button>
+          )
         )}
         {onDelete && (
           <button
