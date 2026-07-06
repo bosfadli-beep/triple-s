@@ -71,7 +71,7 @@ export default function AppSidebar() {
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-sd-navy text-white transition-all duration-300 ease-in-out border-r border-white/10 shadow-2xl ${
+      className={`flex flex-col bg-sd-navy text-white transition-all duration-300 ease-in-out border-r border-white/10 shadow-2xl shrink-0 ${
         isCollapsed ? "w-[72px]" : "w-64"
       }`}
     >
