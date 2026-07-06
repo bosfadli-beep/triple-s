@@ -15,6 +15,8 @@ export enum FeatureModule {
   ADMISSIONS = "admissions",
   PARENT_PORTAL = "parent_portal",
   SETTINGS = "settings",
+  ADMINISTRATION = "administration",
+  STUDENT_AFFAIRS = "student_affairs",
 }
 
 export interface FeatureConfig {

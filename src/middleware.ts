@@ -39,7 +39,12 @@ export async function middleware(request: NextRequest) {
                       request.nextUrl.pathname.startsWith('/finance') ||
                       request.nextUrl.pathname.startsWith('/reports') ||
                       request.nextUrl.pathname.startsWith('/myexam') ||
-                      request.nextUrl.pathname.startsWith('/settings')
+                      request.nextUrl.pathname.startsWith('/settings') ||
+                      request.nextUrl.pathname.startsWith('/ppdb') ||
+                      request.nextUrl.pathname.startsWith('/teachers') ||
+                      request.nextUrl.pathname.startsWith('/administration') ||
+                      request.nextUrl.pathname.startsWith('/student-affairs') ||
+                      request.nextUrl.pathname.startsWith('/ai-center')
 
   if (!user && isProtected) {
     const url = request.nextUrl.clone()
