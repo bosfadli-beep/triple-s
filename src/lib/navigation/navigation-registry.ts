@@ -35,6 +35,9 @@ export const SIDEBAR_REGISTRY: NavigationItem[] = [
       { id: 'academic-subjects', title: 'Subjects', href: '/academic/subjects' },
       { id: 'academic-levels', title: 'Grade Levels', href: '/academic/levels' },
       { id: 'academic-teachers', title: 'Teachers', href: '/academic/teachers', roles: [ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.VICE_PRINCIPAL, ROLES.CURRICULUM] },
+      { id: 'academic-teacher-assignments', title: 'Teaching Assignments', href: '/academic/teacher-assignments', roles: [ROLES.SUPER_ADMIN, ROLES.PRINCIPAL, ROLES.VICE_PRINCIPAL, ROLES.CURRICULUM] },
+      { id: 'academic-academic-years', title: 'Academic Years', href: '/academic/academic-years', roles: [ROLES.SUPER_ADMIN, ROLES.PRINCIPAL] },
+      { id: 'academic-semesters', title: 'Semesters', href: '/academic/semesters', roles: [ROLES.SUPER_ADMIN, ROLES.PRINCIPAL] },
       { id: 'academic-attendance', title: 'Attendance', href: '/academic/attendance' },
       { id: 'academic-scores', title: 'Scores', href: '/academic/scores' },
       { id: 'academic-gradebook', title: 'Gradebook', href: '/academic/gradebook' },
@@ -102,6 +105,8 @@ export const SIDEBAR_REGISTRY: NavigationItem[] = [
     featureModule: FeatureModule.MYEXAM,
     children: [
       { id: 'myexam-question-bank', title: 'Question Bank', href: '/myexam/question-bank' },
+      { id: 'myexam-exam-packages', title: 'Exam Packages', href: '/myexam/exam-packages' },
+      { id: 'myexam-exam-sessions', title: 'Exam Sessions', href: '/myexam/exam-sessions' },
       { id: 'myexam-assessment-sync', title: 'Assessment Sync', href: '/myexam/assessment-sync' },
       { id: 'myexam-sync-history', title: 'Sync History', href: '/myexam/assessment-sync/history' },
     ],
