@@ -82,7 +82,10 @@ export default function ExamSessionsTable() {
                 editHref={`/myexam/exam-sessions/${s.id}/edit`}
                 entityName="Exam Session"
                 onDelete={() => handleDelete(s.id)}
-                extraActions={[{ label: "Manage Students", href: `/myexam/exam-sessions/${s.id}/students` }]}
+                extraActions={[
+                  { label: "Manage Students", href: `/myexam/exam-sessions/${s.id}/students` },
+                  { label: "Review Essays", href: `/myexam/exam-sessions/${s.id}/review` },
+                ]}
               />
             </td>
           </tr>
