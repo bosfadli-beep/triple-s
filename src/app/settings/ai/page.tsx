@@ -34,7 +34,7 @@ export default function AISettingsPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["Admin"]}>
+    <RoleGuard allowedRoles={["Super Admin"]}>
       <AppLayout>
         <PageContainer>
           <PageHeader

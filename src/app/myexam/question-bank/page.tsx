@@ -16,7 +16,7 @@ export default function QuestionBankPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["Admin", "Teacher", "Principal"]}>
+    <RoleGuard allowedRoles={["Super Admin", "Teacher", "Homeroom Teacher", "Curriculum", "Principal"]}>
       <AppLayout>
         <PageContainer>
           <PageHeader

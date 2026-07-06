@@ -33,7 +33,7 @@ export default function CommunicationSettingsPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["Admin"]}>
+    <RoleGuard allowedRoles={["Super Admin"]}>
       <AppLayout>
         <PageContainer>
           <PageHeader

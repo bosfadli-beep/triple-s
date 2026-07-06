@@ -15,7 +15,7 @@ export default function AssessmentSyncPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["Admin", "Teacher"]}>
+    <RoleGuard allowedRoles={["Super Admin", "Teacher", "Homeroom Teacher", "Curriculum", "Principal"]}>
       <AppLayout>
         <PageContainer>
           <PageHeader
