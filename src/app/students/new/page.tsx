@@ -26,7 +26,9 @@ export default function NewStudentPage() {
     address: "",
     status: "Active",
     current_classroom_id: "",
-    entry_date: new Date().toISOString().split('T')[0]
+    entry_date: new Date().toISOString().split('T')[0],
+    email: "",
+    password: "",
   });
 
   useEffect(() => {
@@ -57,31 +59,58 @@ export default function NewStudentPage() {
         .eq("is_active", true)
         .single();
 
-      if (ayError || !activeAy) throw new Error("No active Academic Year found.");
+      if (ayError || !activeAy) throw new Error("No active Academic Year found. Please set an active academic year first.");
 
-      // 2. Get active Semester
-      const { data: activeSem, error: semError } = await supabase
-        .from("semesters")
-        .select("id")
-        .eq("is_active", true)
-        .single();
-
-      if (semError || !activeSem) throw new Error("No active Semester found.");
+      // 2. Create auth user if email provided
+      let profileId: string | null = null;
+      if (formData.email && formData.password) {
+        const { data: { session: adminSession } } = await supabase.auth.getSession();
+        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+          email: formData.email,
+          password: formData.password,
+          options: { data: { full_name: formData.full_name } },
+        });
+        if (signUpError) throw new Error(`Auth creation failed: ${signUpError.message}`);
+        profileId = signUpData.user?.id ?? null;
+        if (profileId) {
+          await supabase.from("profiles").upsert([{ id: profileId, full_name: formData.full_name, login_identifier: formData.email, is_active: true }], { onConflict: "id" });
+          const { data: roleData } = await supabase.from("roles").select("id").eq("role_name", "Student").single();
+          if (roleData) await supabase.from("user_roles").insert([{ user_id: profileId, role_id: roleData.id }]);
+        }
+        if (adminSession) {
+          await supabase.auth.setSession({ access_token: adminSession.access_token, refresh_token: adminSession.refresh_token });
+        }
+      }
 
       // 3. Insert student
       const { data: studentData, error: studentError } = await supabase
         .from("students")
         .insert([{
-          ...formData, birth_date: formData.birth_date || null, current_classroom_id: formData.current_classroom_id || null,
+          nis: formData.nis,
+          nisn: formData.nisn,
+          full_name: formData.full_name,
+          gender: formData.gender,
+          birth_place: formData.birth_place,
+          birth_date: formData.birth_date || null,
+          religion: formData.religion,
+          address: formData.address,
+          entry_date: formData.entry_date || null,
           entry_academic_year_id: activeAy.id,
-          student_status_date: formData.entry_date
+          status: formData.status,
+          student_status_date: formData.entry_date || null,
+          current_classroom_id: formData.current_classroom_id || null,
         }])
         .select("id")
         .single();
 
       if (studentError) throw new Error(studentError.message);
 
-      // 4. Insert student_classroom mapping if classroom is selected
+      // 4. Link student_accounts
+      if (profileId) {
+        await supabase.from("student_accounts").insert([{ student_id: studentData.id, profile_id: profileId }]);
+      }
+
+      // 5. Insert student_classroom mapping if classroom is selected
       if (formData.current_classroom_id) {
         const { error: mappingError } = await supabase
           .from("student_classrooms")
@@ -89,8 +118,7 @@ export default function NewStudentPage() {
             student_id: studentData.id,
             classroom_id: formData.current_classroom_id,
             academic_year_id: activeAy.id,
-            semester_id: activeSem.id,
-            start_date: formData.entry_date
+            is_active: true,
           }]);
 
         if (mappingError) throw new Error(mappingError.message);
@@ -243,6 +271,26 @@ export default function NewStudentPage() {
                       <option value="Graduated">Graduated</option>
                       <option value="Transferred">Transferred</option>
                     </FormSelect>
+                  </FormField>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-sm">
+                <CardHeader className="border-b border-slate-100 pb-4">
+                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                    <User className="w-5 h-5 text-sd-primary" />
+                    Login Credentials <span className="text-xs font-normal text-slate-400">(Optional)</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6 space-y-4">
+                  <p className="text-xs text-slate-400 bg-slate-50 p-3 rounded-lg border">
+                    If provided, the student will be able to log in and take online exams.
+                  </p>
+                  <FormField label="Email">
+                    <FormInput type="email" name="email" value={formData.email} onChange={handleChange} placeholder="student@school.edu" />
+                  </FormField>
+                  <FormField label="Password">
+                    <FormInput type="password" name="password" value={formData.password} onChange={handleChange} placeholder="Min. 6 characters" />
                   </FormField>
                 </CardContent>
               </Card>

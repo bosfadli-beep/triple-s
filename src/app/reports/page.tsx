@@ -11,7 +11,7 @@ export default function ReportsPage() {
   const categories = MockReportsService.getReportCategories();
 
   return (
-    <RoleGuard allowedRoles={["Admin", "Principal", "Teacher"]}>
+    <RoleGuard allowedRoles={["Super Admin", "Principal", "Vice Principal", "Finance", "Teacher"]}>
       <AppLayout>
         <PageContainer>
           <PageHeader

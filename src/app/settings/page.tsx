@@ -93,7 +93,7 @@ const SETTINGS_SECTIONS = [
 
 export default function SettingsDashboard() {
   return (
-    <RoleGuard allowedRoles={["Admin"]}>
+    <RoleGuard allowedRoles={["Super Admin"]}>
       <AppLayout>
         <PageContainer>
           <PageHeader

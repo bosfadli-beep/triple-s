@@ -9,7 +9,7 @@ import SyncHistoryTable from "@/components/myexam/sync-history-table";
 
 export default function AssessmentSyncHistoryPage() {
   return (
-    <RoleGuard allowedRoles={["Admin", "Teacher"]}>
+    <RoleGuard allowedRoles={["Super Admin", "Teacher", "Homeroom Teacher", "Curriculum", "Principal"]}>
       <AppLayout>
         <PageContainer>
           <PageHeader

@@ -150,7 +150,7 @@ export default function NewQuestionBankPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["Admin", "Teacher"]}>
+    <RoleGuard allowedRoles={["Super Admin", "Teacher", "Homeroom Teacher", "Curriculum", "Principal"]}>
       <AppLayout>
         <div className="max-w-4xl mx-auto space-y-6">
           <div className="flex items-center justify-between">
