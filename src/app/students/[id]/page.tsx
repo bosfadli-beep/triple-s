@@ -46,10 +46,21 @@ export default function StudentDetailPage() {
     const load = async () => {
       const { data, error } = await supabase
         .from("students")
-        .select(`id, nis, nisn, full_name, gender, status, entry_date, birth_place, birth_date, religion, address, classrooms:current_classroom_id ( name )`)
+        .select(`id, nis, nisn, full_name, gender, status, entry_date, birth_place, birth_date, religion, address, current_classroom_id`)
         .eq("id", id).single();
-      if (error) setErrorMsg(error.message);
-      else if (data) setStudent(data as unknown as StudentDetail);
+      if (error) { setErrorMsg(error.message); setLoading(false); return; }
+      if (data) {
+        let classroomName: string | null = null;
+        if (data.current_classroom_id) {
+          const { data: cls } = await supabase
+            .from("classrooms")
+            .select("name")
+            .eq("id", data.current_classroom_id)
+            .single();
+          classroomName = cls?.name ?? null;
+        }
+        setStudent({ ...(data as unknown as StudentDetail), classrooms: classroomName ? { name: classroomName } : null });
+      }
       setLoading(false);
     };
     load();
