@@ -107,6 +107,7 @@ export const SIDEBAR_REGISTRY: NavigationItem[] = [
       { id: 'myexam-question-bank', title: 'Question Bank', href: '/myexam/question-bank' },
       { id: 'myexam-exam-packages', title: 'Exam Packages', href: '/myexam/exam-packages' },
       { id: 'myexam-exam-sessions', title: 'Exam Sessions', href: '/myexam/exam-sessions' },
+      { id: 'myexam-my-exams', title: 'My Exams', href: '/myexam/student', roles: [ROLES.STUDENT] },
       { id: 'myexam-assessment-sync', title: 'Assessment Sync', href: '/myexam/assessment-sync' },
       { id: 'myexam-sync-history', title: 'Sync History', href: '/myexam/assessment-sync/history' },
     ],

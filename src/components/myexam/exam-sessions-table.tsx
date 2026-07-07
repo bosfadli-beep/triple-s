@@ -59,6 +59,15 @@ export default function ExamSessionsTable() {
     if (error) { toastService.error(error.message); } else { toastService.success("Session deleted"); load(); }
   };
 
+  const handleToggleActive = async (id: string, current: boolean) => {
+    const { error } = await supabase
+      .from("exam_sessions")
+      .update({ is_active: !current })
+      .eq("id", id);
+    if (error) { toastService.error(error.message); }
+    else { toastService.success(current ? "Session deactivated" : "Session activated"); load(); }
+  };
+
   const fmt = (dt: string) => dt ? new Date(dt).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" }) : "—";
 
   return (
@@ -83,6 +92,10 @@ export default function ExamSessionsTable() {
                 entityName="Exam Session"
                 onDelete={() => handleDelete(s.id)}
                 extraActions={[
+                  {
+                    label: s.is_active ? "Deactivate" : "Activate",
+                    onClick: () => handleToggleActive(s.id, s.is_active),
+                  },
                   { label: "Manage Students", href: `/myexam/exam-sessions/${s.id}/students` },
                   { label: "Review Essays", href: `/myexam/exam-sessions/${s.id}/review` },
                 ]}
