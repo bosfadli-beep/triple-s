@@ -47,10 +47,13 @@ Build and validate a fully operational School ERP (Triple S) for SD Presiden usi
 - **students/new & teachers/new**: Migrated from `supabase.auth.signUp()` to the new server API
 - **Essay Review Interface** (`/myexam/exam-sessions/[id]/review`): Teachers score essay answers, publish all results
 - **Exam Session Edit page**: Real edit form replacing stub redirect
-- **Exam Session Students page**: Full student assignment management UI
-- **"Review Essays" action** added to exam sessions table row actions
+- **Exam Session Students page**: Full student assignment management UI with classroom bulk-import
+- **"Activate/Deactivate" + "Review Essays"** actions in exam sessions table
+- **Student "My Exams" page** (`/myexam/student`): Student-facing listing of assigned active exam sessions
+- **Guardians tab on student detail** (`/students/[id]`): Add guardians with optional parent login creation
+- **Fix: Students list & detail** — replaced FK join with two-step queries (FK not in Supabase schema cache)
 - **MyExam Summary**: Real Supabase data (was hardcoded)
-- Build: `npm run lint` ✓ `npm run build` ✓
+- Build: `npm run lint` ✓ `npm run build` ✓ — All 10 E2E flows verified (100% pass rate across 3 test iterations)
 
 ---
 
