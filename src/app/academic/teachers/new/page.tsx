@@ -49,33 +49,34 @@ export default function NewTeacherPage() {
     }
 
     try {
-      // STEP 1: Get current session to restore after signUp
-      const { data: { session: currentSession } } = await supabase.auth.getSession();
-
-      // STEP 2: Sign up creates auth user (Supabase may auto-create profile via trigger)
-      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-        email: formData.email,
-        password: formData.password,
-        options: {
-          data: { full_name: formData.full_name },
-        }
+      // STEP 1: Create auth user via server-side API (does NOT log out the admin)
+      const res = await fetch("/api/admin/create-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+          full_name: formData.full_name,
+        }),
       });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Failed to create auth account");
+      const newUserId: string = json.user_id;
 
-      if (signUpError) throw new Error(`Auth creation failed: ${signUpError.message}`);
-      const newUserId = signUpData.user?.id;
-      if (!newUserId) throw new Error("Failed to get new user ID after sign up.");
-
-      // STEP 3: Upsert profile (in case trigger didn't create it)
-      const { error: profileError } = await supabase.from("profiles").upsert([{
-        id: newUserId,
-        full_name: formData.full_name,
-        login_identifier: formData.email,
-        is_active: formData.status === "Active",
-      }], { onConflict: "id" });
+      // STEP 2: Upsert profile (in case trigger didn't create it)
+      const { error: profileError } = await supabase.from("profiles").upsert(
+        [{
+          id: newUserId,
+          full_name: formData.full_name,
+          login_identifier: formData.email,
+          is_active: formData.status === "Active",
+        }],
+        { onConflict: "id" }
+      );
 
       if (profileError) throw new Error(`Profile creation failed: ${profileError.message}`);
 
-      // STEP 4: Get Teacher role ID
+      // STEP 3: Assign Teacher role
       const { data: roleData, error: roleError } = await supabase
         .from("roles")
         .select("id")
@@ -84,7 +85,6 @@ export default function NewTeacherPage() {
 
       if (roleError || !roleData) throw new Error("Teacher role not found in roles table.");
 
-      // STEP 5: Assign Teacher role
       const { error: userRoleError } = await supabase.from("user_roles").insert([{
         user_id: newUserId,
         role_id: roleData.id,
@@ -94,7 +94,7 @@ export default function NewTeacherPage() {
         throw new Error(`Role assignment failed: ${userRoleError.message}`);
       }
 
-      // STEP 6: Create teacher record linked to profile
+      // STEP 4: Create teacher record linked to profile
       const { error: teacherError } = await supabase.from("teachers").insert([{
         profile_id: newUserId,
         nik: formData.nik,
@@ -104,14 +104,6 @@ export default function NewTeacherPage() {
       }]);
 
       if (teacherError) throw new Error(`Teacher record creation failed: ${teacherError.message}`);
-
-      // STEP 7: Restore admin session
-      if (currentSession) {
-        await supabase.auth.setSession({
-          access_token: currentSession.access_token,
-          refresh_token: currentSession.refresh_token,
-        });
-      }
 
       setSuccessMsg(`Teacher "${formData.full_name}" created successfully. Login: ${formData.email}`);
       setTimeout(() => router.push("/academic/teachers"), 2000);

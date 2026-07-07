@@ -61,24 +61,28 @@ export default function NewStudentPage() {
 
       if (ayError || !activeAy) throw new Error("No active Academic Year found. Please set an active academic year first.");
 
-      // 2. Create auth user if email provided
+      // 2. Create auth user via server-side API (does NOT log out the admin)
       let profileId: string | null = null;
       if (formData.email && formData.password) {
-        const { data: { session: adminSession } } = await supabase.auth.getSession();
-        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-          email: formData.email,
-          password: formData.password,
-          options: { data: { full_name: formData.full_name } },
+        const res = await fetch("/api/admin/create-user", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: formData.email,
+            password: formData.password,
+            full_name: formData.full_name,
+          }),
         });
-        if (signUpError) throw new Error(`Auth creation failed: ${signUpError.message}`);
-        profileId = signUpData.user?.id ?? null;
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Failed to create auth account");
+        profileId = json.user_id ?? null;
         if (profileId) {
-          await supabase.from("profiles").upsert([{ id: profileId, full_name: formData.full_name, login_identifier: formData.email, is_active: true }], { onConflict: "id" });
+          await supabase.from("profiles").upsert(
+            [{ id: profileId, full_name: formData.full_name, login_identifier: formData.email, is_active: true }],
+            { onConflict: "id" }
+          );
           const { data: roleData } = await supabase.from("roles").select("id").eq("role_name", "Student").single();
           if (roleData) await supabase.from("user_roles").insert([{ user_id: profileId, role_id: roleData.id }]);
-        }
-        if (adminSession) {
-          await supabase.auth.setSession({ access_token: adminSession.access_token, refresh_token: adminSession.refresh_token });
         }
       }
 

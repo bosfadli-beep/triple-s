@@ -62,29 +62,17 @@ export default function StudentsTable() {
       setLoading(true);
       let query = supabase
         .from("students")
-        .select(`
-          id,
-          nis,
-          full_name,
-          gender,
-          status,
-          classrooms:current_classroom_id (
-            name
-          )
-        `, { count: "exact" });
+        .select(`id, nis, full_name, gender, status, current_classroom_id`, { count: "exact" });
 
       if (searchQuery) {
         query = query.or(`full_name.ilike.%${searchQuery}%,nis.ilike.%${searchQuery}%`);
       }
-
       if (selectedClassroom) {
         query = query.eq("current_classroom_id", selectedClassroom);
       }
-
       if (selectedStatus) {
         query = query.eq("status", selectedStatus);
       }
-
       const from = (page - 1) * pageSize;
       const to = from + pageSize - 1;
       query = query.range(from, to).order("full_name");
@@ -93,8 +81,28 @@ export default function StudentsTable() {
 
       if (isMounted) {
         if (!error && data) {
+          // Fetch classroom names for the returned students
+          const classroomIds = [...new Set(
+            (data as { current_classroom_id: string | null }[])
+              .map(s => s.current_classroom_id)
+              .filter(Boolean) as string[]
+          )];
+          let classroomMap: Record<string, string> = {};
+          if (classroomIds.length > 0) {
+            const { data: clsData } = await supabase
+              .from("classrooms")
+              .select("id, name")
+              .in("id", classroomIds);
+            classroomMap = Object.fromEntries(
+              (clsData ?? []).map((c: { id: string; name: string }) => [c.id, c.name])
+            );
+          }
+          const enriched = (data as { id: string; nis: string; full_name: string; gender: string; status: string; current_classroom_id: string | null }[]).map(s => ({
+            ...s,
+            classrooms: s.current_classroom_id ? { name: classroomMap[s.current_classroom_id] ?? "—" } : null,
+          }));
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          setStudents(data as any);
+          setStudents(enriched as any);
           setTotalCount(count || 0);
         }
         setLoading(false);
